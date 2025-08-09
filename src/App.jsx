@@ -1,7 +1,13 @@
+import { PokemonsList } from './features/pokemons/components/list';
+import { Teams } from './features/teams/components/teams';
+
 export const App = () => {
 	return (
-		<section className='flex text-2xl items-center justify-center min-h-screen min-w-screen'>
-			<div>Hello world</div>
-		</section>
+		<div className='min-h-screen bg-gray-50'>
+			<div className='space-y-8'>
+				<Teams />
+				<PokemonsList />
+			</div>
+		</div>
 	);
 };
