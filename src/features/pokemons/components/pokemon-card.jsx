@@ -1,8 +1,14 @@
-export const PokemonCard = ({ pokemon, onClick }) => {
+import { cn } from '@/lib/utils';
+
+export const PokemonCard = ({ pokemon, onClick, disabled = false }) => {
 	return (
 		<button
 			type='button'
-			className='bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-105 cursor-pointer w-full text-left'
+			disabled={disabled}
+			className={cn(
+				'bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-105 cursor-pointer w-full text-left',
+				disabled && 'opacity-50 cursor-not-allowed hover:scale-100',
+			)}
 			onClick={() => onClick?.(pokemon)}
 			onKeyDown={(e) => {
 				if (e.key === 'Enter' || e.key === ' ') {

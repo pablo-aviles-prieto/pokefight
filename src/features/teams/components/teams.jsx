@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useTeamsStore } from '../../../stores/teams-store';
-import { TeamCard } from './team-card';
-import { TeamForm } from './team-form';
-import { TeamsEmptyState } from './teams-empty-state';
-import { TeamsHeader } from './teams-header';
+import { TeamCard } from '@/features/teams/components/team-card';
+import { TeamForm } from '@/features/teams/components/team-form';
+import { TeamsEmptyState } from '@/features/teams/components/teams-empty-state';
+import { TeamsHeader } from '@/features/teams/components/teams-header';
+import { useTeamsStore } from '@/stores/teams-store';
 
 export const Teams = () => {
-	const { teams, addTeam, updateTeam, deleteTeam } = useTeamsStore();
+	const { teams, createTeam, updateTeam, deleteTeam } = useTeamsStore();
 	const [isAddingTeam, setIsAddingTeam] = useState(false);
 
 	const handleAddTeam = () => {
@@ -24,8 +24,8 @@ export const Teams = () => {
 			{/* Add Team Form */}
 			{isAddingTeam && (
 				<TeamForm
-					onAdd={(team) => {
-						addTeam(team);
+					onAdd={(teamName) => {
+						createTeam({ name: teamName });
 						setIsAddingTeam(false);
 					}}
 					onCancel={handleCancelAdd}

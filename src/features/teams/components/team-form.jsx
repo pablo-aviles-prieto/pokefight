@@ -5,10 +5,7 @@ export const TeamForm = ({ onAdd, onCancel }) => {
 
 	const handleSubmit = () => {
 		if (teamName.trim()) {
-			onAdd({
-				name: teamName.trim(),
-				pokemons: [],
-			});
+			onAdd(teamName.trim());
 			setTeamName('');
 		}
 	};
