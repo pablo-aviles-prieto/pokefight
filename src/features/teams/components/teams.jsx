@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { TeamCard } from '@/features/teams/components/team-card';
+import { TeamCard } from '@/features/teams/components/card/team-card';
 import { TeamForm } from '@/features/teams/components/team-form';
 import { TeamsEmptyState } from '@/features/teams/components/teams-empty-state';
 import { TeamsHeader } from '@/features/teams/components/teams-header';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const Teams = () => {
-	const { teams, createTeam, updateTeam, deleteTeam } = useTeamsStore();
+	const { teams, createTeam } = useTeamsStore();
 	const [isAddingTeam, setIsAddingTeam] = useState(false);
 
 	const handleAddTeam = () => {
@@ -38,7 +38,7 @@ export const Teams = () => {
 			) : (
 				<div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
 					{teams.map((team) => (
-						<TeamCard key={team.id} team={team} onUpdate={updateTeam} onDelete={deleteTeam} />
+						<TeamCard key={team.id} team={team} />
 					))}
 				</div>
 			)}

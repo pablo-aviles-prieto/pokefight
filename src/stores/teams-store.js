@@ -2,7 +2,16 @@ import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-// teams: {id: uuidv4, name: string, pokemons: any[], isDraft: boolean}[]
+// PublishedSnapshot: { name, pokemons }
+/*
+	Teams: {
+		id: uuidv4,
+		name: string,
+		pokemons: any[],
+		isDraft: boolean,
+		publishedSnapshot: PublishedSnapshot
+	}[]
+*/
 
 export const useTeamsStore = create(
 	persist(
@@ -15,6 +24,7 @@ export const useTeamsStore = create(
 					id: uuidv4(),
 					name: teamData?.name || 'New Team',
 					pokemons: teamData?.pokemons || [],
+					publishedSnapshot: null,
 					isDraft: true,
 				};
 
@@ -38,6 +48,37 @@ export const useTeamsStore = create(
 				}));
 			},
 
+			updateEditingTeamName: (teamId, newName) => {
+				set((state) => ({
+					teams: state.teams.map((team) => {
+						if (team.id !== teamId) return team;
+
+						const isNewName = newName !== team.name;
+						return { ...team, name: newName, isDraft: isNewName };
+					}),
+				}));
+			},
+
+			revertTeamToPublishedSnapshot: (teamId) => {
+				const state = get();
+				const team = state.getTeamById(teamId);
+
+				if (!team || !team.publishedSnapshot) return;
+
+				set((state) => ({
+					teams: state.teams.map((team) => {
+						if (team.id !== teamId) return team;
+
+						return {
+							...team,
+							name: team.publishedSnapshot.name,
+							pokemons: [...team.publishedSnapshot.pokemons],
+							isDraft: false,
+						};
+					}),
+				}));
+			},
+
 			deleteTeam: (teamId) => {
 				set((state) => ({
 					teams: state.teams.filter((team) => team.id !== teamId),
@@ -53,11 +94,6 @@ export const useTeamsStore = create(
 				const state = get();
 				return state.editingTeamId ? state.getTeamById(state.editingTeamId) : null;
 			},
-
-			// isTeamFull: (teamId) => {
-			// 	const team = get().getTeamById(teamId);
-			// 	return team ? team.pokemons.length >= 6 : false;
-			// },
 
 			startEditingTeam: (teamId) => {
 				set({
@@ -76,6 +112,7 @@ export const useTeamsStore = create(
 				if (!isAlreadyInTeam && editingTeam.pokemons.length < 6) {
 					state.updateTeam(state.editingTeamId, {
 						pokemons: [...editingTeam.pokemons, pokemon],
+						isDraft: true,
 					});
 				}
 			},
@@ -88,6 +125,7 @@ export const useTeamsStore = create(
 
 				state.updateTeam(state.editingTeamId, {
 					pokemons: editingTeam.pokemons.filter((p) => p.id !== pokemonId),
+					isDraft: true,
 				});
 			},
 
@@ -126,6 +164,10 @@ export const useTeamsStore = create(
 				if (state.editingTeamId) {
 					state.updateTeam(state.editingTeamId, {
 						isDraft: false,
+						publishedSnapshot: {
+							pokemons: state.getEditingTeam().pokemons,
+							name: state.getEditingTeam().name,
+						},
 					});
 				}
 				set({
@@ -138,10 +180,26 @@ export const useTeamsStore = create(
 					editingTeamId: null,
 				});
 			},
+
+			saveTeamById: (teamId) => {
+				const state = get();
+				if (teamId) {
+					state.updateTeam(teamId, {
+						isDraft: false,
+						publishedSnapshot: {
+							pokemons: state.getTeamById(teamId).pokemons,
+							name: state.getTeamById(teamId).name,
+						},
+					});
+				}
+			},
 		}),
 		{
 			name: 'poke-fight-teams',
 			storage: createJSONStorage(() => localStorage),
+			partialize: (state) => ({
+				teams: state.teams,
+			}),
 		},
 	),
 );
