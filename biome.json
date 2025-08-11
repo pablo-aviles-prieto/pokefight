@@ -15,7 +15,26 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"style": {
+				"useSelfClosingElements": "error"
+			},
+			"correctness": {
+				"noUnusedImports": {
+					"fix": "safe",
+					"level": "warn"
+				},
+				"noInvalidUseBeforeDeclaration": "off"
+			},
+			"suspicious": {
+				"noFocusedTests": "off",
+				"noConsole": {
+					"level": "error",
+					"options": {
+						"allow": ["info", "warn", "error"]
+					}
+				}
+			}
 		}
 	},
 	"javascript": {
