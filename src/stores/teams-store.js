@@ -142,6 +142,22 @@ export const useTeamsStore = create(
 				});
 			},
 
+			reorderEditingTeamPokemons: (oldIndex, newIndex) => {
+				const state = get();
+				const editingTeam = state.getEditingTeam();
+
+				if (!editingTeam) return;
+
+				const pokemons = [...editingTeam.pokemons];
+				const [movedPokemon] = pokemons.splice(oldIndex, 1);
+				pokemons.splice(newIndex, 0, movedPokemon);
+
+				state.updateTeam(state.editingTeamId, {
+					pokemons,
+					isDraft: true,
+				});
+			},
+
 			sortEditingTeamByAttack: () => {
 				const state = get();
 				const editingTeam = state.getEditingTeam();

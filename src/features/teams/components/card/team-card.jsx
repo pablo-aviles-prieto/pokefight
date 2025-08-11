@@ -1,3 +1,5 @@
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { useEffect, useState } from 'react';
 import { CardFooter } from '@/features/teams/components/card/card-footer';
 import { CardHeader } from '@/features/teams/components/card/card-header';
@@ -7,6 +9,8 @@ import { useDebouncer } from '@/hooks/use-debouncer';
 import { isPokemonDrafted } from '@/lib/utils';
 import { useTeamsStore } from '@/stores/teams-store';
 
+// TODO: Add random shuffle button on the team card
+// TODO: Add a button to order the team by attack
 export const TeamCard = ({ team }) => {
 	const {
 		editingTeamId,
@@ -15,11 +19,22 @@ export const TeamCard = ({ team }) => {
 		updateEditingTeamName,
 		cancelEditingTeam,
 		revertTeamToPublishedSnapshot,
+		reorderEditingTeamPokemons,
 	} = useTeamsStore();
 	const [editingName, setEditingName] = useState(team.name);
 	const debouncedName = useDebouncer(editingName);
 
 	const isCurrentlyEditing = editingTeamId === team.id;
+
+	// Configure sensors for drag and drop
+	const sensors = useSensors(
+		useSensor(PointerSensor, {
+			activationConstraint: {
+				distance: 8,
+			},
+		}),
+		useSensor(KeyboardSensor),
+	);
 
 	useEffect(() => {
 		if (isCurrentlyEditing && debouncedName.trim() && debouncedName !== team.name) {
@@ -47,17 +62,34 @@ export const TeamCard = ({ team }) => {
 			removePokemonFromEditingTeam(pokemonId);
 		}
 	};
+
+	const handleDragEnd = (event) => {
+		const { active, over } = event;
+
+		if (active.id !== over.id) {
+			const oldIndex = team.pokemons.findIndex((pokemon) => `pokemon-${pokemon.id}` === active.id);
+			const newIndex = team.pokemons.findIndex((pokemon) => `pokemon-${pokemon.id}` === over.id);
+
+			if (oldIndex !== -1 && newIndex !== -1) {
+				reorderEditingTeamPokemons(oldIndex, newIndex);
+			}
+		}
+	};
+
 	const pokemonSlots = Array.from({ length: 6 }, (_, index) => {
 		const pokemon = team?.pokemons[index];
 		const publishedPokemon = team?.publishedSnapshot?.pokemons?.[index];
 
 		return {
-			id: index,
+			id: pokemon ? `pokemon-${pokemon.id}` : `empty-${index}`,
 			pokemon,
 			isEmpty: !pokemon,
 			isDrafted: isPokemonDrafted(pokemon, publishedPokemon),
 		};
 	});
+
+	// Only include non-empty slots for drag and drop
+	const draggableIds = pokemonSlots.filter((slot) => !slot.isEmpty).map((slot) => slot.id);
 
 	return (
 		<div className='bg-white border space-y-3 border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow'>
@@ -72,18 +104,24 @@ export const TeamCard = ({ team }) => {
 
 			<TeamStatus team={team} isCurrentlyEditing={isCurrentlyEditing} handleCancelEditing={handleCancelEditing} />
 
-			<div className='grid grid-cols-3 gap-2'>
-				{pokemonSlots.map((slot) => (
-					<PokemonSlot
-						key={slot.id}
-						pokemon={slot.pokemon}
-						isEmpty={slot.isEmpty}
-						isEditMode={isCurrentlyEditing}
-						isDrafted={slot.isDrafted}
-						onRemove={handleRemovePokemon}
-					/>
-				))}
-			</div>
+			<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+				<SortableContext items={draggableIds} strategy={rectSortingStrategy}>
+					<div className='grid grid-cols-3 gap-2'>
+						{pokemonSlots.map((slot) => (
+							<PokemonSlot
+								key={slot.id}
+								id={slot.id}
+								pokemon={slot.pokemon}
+								isEmpty={slot.isEmpty}
+								isEditMode={isCurrentlyEditing}
+								isDrafted={slot.isDrafted}
+								isDraggable={isCurrentlyEditing}
+								onRemove={handleRemovePokemon}
+							/>
+						))}
+					</div>
+				</SortableContext>
+			</DndContext>
 
 			<CardFooter
 				team={team}

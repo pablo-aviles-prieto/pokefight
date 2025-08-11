@@ -1,6 +1,26 @@
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
 
-export const PokemonSlot = ({ pokemon, isEmpty = false, isEditMode = false, isDrafted = false, onRemove }) => {
+export const PokemonSlot = ({
+	pokemon,
+	isEmpty = false,
+	isEditMode = false,
+	isDrafted = false,
+	onRemove,
+	id,
+	isDraggable = false,
+}) => {
+	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+		id: id || `pokemon-${pokemon?.id || 'empty'}`,
+		disabled: !isDraggable || isEmpty || !isEditMode,
+	});
+
+	const style = {
+		transform: CSS.Transform.toString(transform),
+		transition,
+	};
+
 	const isEditingDraftedPokemon = !isEmpty && isDrafted && isEditMode;
 	const isViewingDraftedPokemon = !isEmpty && isDrafted && !isEditMode;
 	const isEditingSavedPokemon = !isEmpty && !isDrafted && isEditMode;
@@ -10,12 +30,19 @@ export const PokemonSlot = ({ pokemon, isEmpty = false, isEditMode = false, isDr
 
 	return (
 		<div
+			ref={setNodeRef}
+			style={style}
+			{...attributes}
+			{...listeners}
 			className={cn(
 				'aspect-square rounded-lg flex items-center justify-center relative',
 				// Base styles
 				'border bg-gray-50',
 				// Edit mode styles
 				isEditMode && 'border-2 border-dashed',
+				// Drag and drop styles
+				isDraggable && !isEmpty && isEditMode && 'cursor-grab active:cursor-grabbing',
+				isDragging && 'opacity-50 scale-105 z-10',
 				// State-based colors
 				isEmptyInEditMode && 'border-gray-300 text-gray-400',
 				isEmptyInViewMode && 'border-gray-200',
@@ -29,8 +56,11 @@ export const PokemonSlot = ({ pokemon, isEmpty = false, isEditMode = false, isDr
 			{!isEmpty && isEditMode && onRemove && (
 				<button
 					type='button'
-					onClick={() => onRemove(pokemon.id)}
-					className='absolute cursor-pointer -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full size-6 flex items-center justify-center text-xs font-bold transition-colors'
+					onClick={(e) => {
+						e.stopPropagation();
+						onRemove(pokemon.id);
+					}}
+					className='absolute cursor-pointer -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full size-6 flex items-center justify-center text-xs font-bold transition-colors z-20'
 					title='Remove Pokémon'
 				>
 					×
