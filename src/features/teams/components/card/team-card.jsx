@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { CardFooter } from '@/features/teams/components/card/card-footer';
 import { CardHeader } from '@/features/teams/components/card/card-header';
 import { PokemonSlot } from '@/features/teams/components/card/pokemon-slot';
+import { ReorderSection } from '@/features/teams/components/card/reorder-section';
 import { TeamStatus } from '@/features/teams/components/card/team-status';
 import { useDebouncer } from '@/hooks/use-debouncer';
 import { isPokemonDrafted } from '@/lib/utils';
@@ -90,7 +91,7 @@ export const TeamCard = ({ team }) => {
 	const draggableIds = pokemonSlots.filter((slot) => !slot.isEmpty).map((slot) => slot.id);
 
 	return (
-		<div className='bg-white border flex gap-3 flex-col border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow justify-between'>
+		<div className='bg-white border flex gap-4 flex-col border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow justify-between'>
 			<div className='space-y-3'>
 				<CardHeader
 					isCurrentlyEditing={isCurrentlyEditing}
@@ -102,6 +103,8 @@ export const TeamCard = ({ team }) => {
 				/>
 
 				<TeamStatus team={team} isCurrentlyEditing={isCurrentlyEditing} handleCancelEditing={handleCancelEditing} />
+
+				<ReorderSection isCurrentlyEditing={isCurrentlyEditing} team={team} />
 			</div>
 
 			<div className='space-y-3'>

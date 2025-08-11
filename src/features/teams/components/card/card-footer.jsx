@@ -13,13 +13,15 @@ export const CardFooter = ({ team, isCurrentlyEditing, handleStartEditing, handl
 				>
 					Save Team
 				</button>
-				<button
-					type='button'
-					onClick={handleCancelEditing}
-					className='flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg transition-colors'
-				>
-					{team.isDraft ? 'Revert' : 'Cancel'}
-				</button>
+				{team.publishedSnapshot && (
+					<button
+						type='button'
+						onClick={handleCancelEditing}
+						className='flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg transition-colors'
+					>
+						{team.isDraft ? 'Revert' : 'Cancel'}
+					</button>
+				)}
 			</div>
 		);
 	}
