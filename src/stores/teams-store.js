@@ -139,6 +139,7 @@ export const useTeamsStore = create(
 				const shuffled = [...editingTeam.pokemons].sort(() => Math.random() - 0.5);
 				state.updateTeam(state.editingTeamId, {
 					pokemons: shuffled,
+					isDraft: true,
 				});
 			},
 
@@ -165,9 +166,7 @@ export const useTeamsStore = create(
 				if (!editingTeam) return;
 
 				const sorted = [...editingTeam.pokemons].sort((a, b) => {
-					const attackA = a.stats?.find((stat) => stat.name === 'attack')?.value || 0;
-					const attackB = b.stats?.find((stat) => stat.name === 'attack')?.value || 0;
-					return attackB - attackA;
+					return b.stats.attack - a.stats.attack; // Highest to lowest
 				});
 
 				state.updateTeam(state.editingTeamId, {

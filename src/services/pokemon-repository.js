@@ -22,6 +22,13 @@ class PokemonRepository {
 		if (!response.ok) throw new Error('Failed to fetch Pokémon details');
 
 		const detail = await response.json();
+
+		// Extract stats from the stats array
+		const stats = {};
+		detail.stats.forEach((statObj) => {
+			stats[statObj.stat.name] = statObj.base_stat;
+		});
+
 		return {
 			id: detail.id,
 			name: detail.name,
@@ -29,6 +36,14 @@ class PokemonRepository {
 			sprite: detail.sprites.front_default,
 			height: detail.height,
 			weight: detail.weight,
+			stats: {
+				hp: stats.hp || 0,
+				attack: stats.attack || 0,
+				defense: stats.defense || 0,
+				specialAttack: stats['special-attack'] || 0,
+				specialDefense: stats['special-defense'] || 0,
+				speed: stats.speed || 0,
+			},
 		};
 	}
 

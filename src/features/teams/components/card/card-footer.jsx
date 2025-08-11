@@ -28,7 +28,7 @@ export const CardFooter = ({ team, isCurrentlyEditing, handleStartEditing, handl
 		<button
 			type='button'
 			onClick={handleStartEditing}
-			className='w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors mb-3'
+			className='w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors'
 		>
 			{team.pokemons.length === 0 ? 'Add Pokémon' : 'Edit Team'}
 		</button>

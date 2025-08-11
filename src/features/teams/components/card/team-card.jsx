@@ -9,8 +9,6 @@ import { useDebouncer } from '@/hooks/use-debouncer';
 import { isPokemonDrafted } from '@/lib/utils';
 import { useTeamsStore } from '@/stores/teams-store';
 
-// TODO: Add random shuffle button on the team card
-// TODO: Add a button to order the team by attack
 export const TeamCard = ({ team }) => {
 	const {
 		editingTeamId,
@@ -92,43 +90,47 @@ export const TeamCard = ({ team }) => {
 	const draggableIds = pokemonSlots.filter((slot) => !slot.isEmpty).map((slot) => slot.id);
 
 	return (
-		<div className='bg-white border space-y-3 border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow'>
-			<CardHeader
-				isCurrentlyEditing={isCurrentlyEditing}
-				editingName={editingName}
-				setEditingName={setEditingName}
-				handleStartEditing={handleStartEditing}
-				handleCancelEditing={handleCancelEditing}
-				team={team}
-			/>
+		<div className='bg-white border flex gap-3 flex-col border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow justify-between'>
+			<div className='space-y-3'>
+				<CardHeader
+					isCurrentlyEditing={isCurrentlyEditing}
+					editingName={editingName}
+					setEditingName={setEditingName}
+					handleStartEditing={handleStartEditing}
+					handleCancelEditing={handleCancelEditing}
+					team={team}
+				/>
 
-			<TeamStatus team={team} isCurrentlyEditing={isCurrentlyEditing} handleCancelEditing={handleCancelEditing} />
+				<TeamStatus team={team} isCurrentlyEditing={isCurrentlyEditing} handleCancelEditing={handleCancelEditing} />
+			</div>
 
-			<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-				<SortableContext items={draggableIds} strategy={rectSortingStrategy}>
-					<div className='grid grid-cols-3 gap-2'>
-						{pokemonSlots.map((slot) => (
-							<PokemonSlot
-								key={slot.id}
-								id={slot.id}
-								pokemon={slot.pokemon}
-								isEmpty={slot.isEmpty}
-								isEditMode={isCurrentlyEditing}
-								isDrafted={slot.isDrafted}
-								isDraggable={isCurrentlyEditing}
-								onRemove={handleRemovePokemon}
-							/>
-						))}
-					</div>
-				</SortableContext>
-			</DndContext>
+			<div className='space-y-3'>
+				<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+					<SortableContext items={draggableIds} strategy={rectSortingStrategy}>
+						<div className='grid grid-cols-3 gap-2'>
+							{pokemonSlots.map((slot) => (
+								<PokemonSlot
+									key={slot.id}
+									id={slot.id}
+									pokemon={slot.pokemon}
+									isEmpty={slot.isEmpty}
+									isEditMode={isCurrentlyEditing}
+									isDrafted={slot.isDrafted}
+									isDraggable={isCurrentlyEditing}
+									onRemove={handleRemovePokemon}
+								/>
+							))}
+						</div>
+					</SortableContext>
+				</DndContext>
 
-			<CardFooter
-				team={team}
-				isCurrentlyEditing={isCurrentlyEditing}
-				handleStartEditing={handleStartEditing}
-				handleCancelEditing={handleCancelEditing}
-			/>
+				<CardFooter
+					team={team}
+					isCurrentlyEditing={isCurrentlyEditing}
+					handleStartEditing={handleStartEditing}
+					handleCancelEditing={handleCancelEditing}
+				/>
+			</div>
 		</div>
 	);
 };
