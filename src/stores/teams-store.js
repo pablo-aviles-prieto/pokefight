@@ -171,6 +171,7 @@ export const useTeamsStore = create(
 
 				state.updateTeam(state.editingTeamId, {
 					pokemons: sorted,
+					isDraft: true,
 				});
 			},
 

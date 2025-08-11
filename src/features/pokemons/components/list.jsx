@@ -64,20 +64,19 @@ export const PokemonsList = () => {
 		);
 	}
 
+	if (!editingTeamId) return null;
+
 	const allPokemons = data?.pages.flatMap((page) => page.pokemon) || [];
 
 	return (
 		<div className='w-full max-w-6xl mx-auto p-6'>
 			<PokemonHeader />
 
-			{/* Team Editing Status */}
-			{editingTeamId && (
-				<div className='mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg'>
-					<div className='text-blue-800 font-medium'>
-						{isTeamFull() ? 'Team is full!' : 'Click on Pokémon to add to your team'}
-					</div>
+			<div className='mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg'>
+				<div className='text-blue-800 font-medium'>
+					{isTeamFull() ? 'Team is full!' : 'Click on Pokémon to add to your team'}
 				</div>
-			)}
+			</div>
 
 			<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4'>
 				{allPokemons.map((pokemon) => (
