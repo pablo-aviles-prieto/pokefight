@@ -1,17 +1,28 @@
 import { cn } from '@/lib/utils';
 
-export const PokemonSlot = ({ pokemon, isEmpty = false, isEditMode = false, onRemove }) => {
+export const PokemonSlot = ({ pokemon, isEmpty = false, isEditMode = false, isDrafted = false, onRemove }) => {
+	const isEditingDraftedPokemon = !isEmpty && isDrafted && isEditMode;
+	const isViewingDraftedPokemon = !isEmpty && isDrafted && !isEditMode;
+	const isEditingSavedPokemon = !isEmpty && !isDrafted && isEditMode;
+	const isViewingSavedPokemon = !isEmpty && !isDrafted && !isEditMode;
+	const isEmptyInEditMode = isEmpty && isEditMode;
+	const isEmptyInViewMode = isEmpty && !isEditMode;
+
 	return (
 		<div
 			className={cn(
 				'aspect-square rounded-lg flex items-center justify-center relative',
-				isEmpty
-					? isEditMode
-						? 'border-2 border-dashed border-gray-300 bg-gray-50 text-gray-400'
-						: 'border border-gray-200 bg-gray-50'
-					: isEditMode
-						? 'border-2 border-dashed border-green-300 bg-green-50'
-						: 'border border-gray-200 bg-gray-50',
+				// Base styles
+				'border bg-gray-50',
+				// Edit mode styles
+				isEditMode && 'border-2 border-dashed',
+				// State-based colors
+				isEmptyInEditMode && 'border-gray-300 text-gray-400',
+				isEmptyInViewMode && 'border-gray-200',
+				isEditingDraftedPokemon && 'border-orange-300 bg-orange-50',
+				isViewingDraftedPokemon && 'border-orange-200 bg-orange-50',
+				isEditingSavedPokemon && 'border-green-300 bg-green-50',
+				isViewingSavedPokemon && 'border-gray-200',
 			)}
 		>
 			{/* Remove button for filled slots in edit mode */}

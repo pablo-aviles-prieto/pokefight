@@ -11,6 +11,9 @@ export const CardHeader = ({
 }) => {
 	const { deleteTeam, saveEditingTeam } = useTeamsStore();
 
+	const hasNameChanged = team.publishedSnapshot?.name && team.name !== team.publishedSnapshot.name;
+	const previousName = team.publishedSnapshot?.name;
+
 	const handleKeyDown = (e) => {
 		if (e.key === 'Enter') {
 			saveEditingTeam();
@@ -35,7 +38,10 @@ export const CardHeader = ({
 					autoFocus
 				/>
 			) : (
-				<h3 className='text-lg font-semibold text-gray-800'>{team.name}</h3>
+				<div className='flex gap-3 items-center'>
+					<h3 className='text-lg font-semibold text-gray-800'>{team.name}</h3>
+					{hasNameChanged && <span className='text-sm text-orange-500 italic'>({previousName})</span>}
+				</div>
 			)}
 
 			<div className='flex gap-1'>

@@ -4,6 +4,7 @@ import { CardHeader } from '@/features/teams/components/card/card-header';
 import { PokemonSlot } from '@/features/teams/components/card/pokemon-slot';
 import { TeamStatus } from '@/features/teams/components/card/team-status';
 import { useDebouncer } from '@/hooks/use-debouncer';
+import { isPokemonDrafted } from '@/lib/utils';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const TeamCard = ({ team }) => {
@@ -46,13 +47,15 @@ export const TeamCard = ({ team }) => {
 			removePokemonFromEditingTeam(pokemonId);
 		}
 	};
-
 	const pokemonSlots = Array.from({ length: 6 }, (_, index) => {
 		const pokemon = team?.pokemons[index];
+		const publishedPokemon = team?.publishedSnapshot?.pokemons?.[index];
+
 		return {
 			id: index,
 			pokemon,
 			isEmpty: !pokemon,
+			isDrafted: isPokemonDrafted(pokemon, publishedPokemon),
 		};
 	});
 
@@ -76,6 +79,7 @@ export const TeamCard = ({ team }) => {
 						pokemon={slot.pokemon}
 						isEmpty={slot.isEmpty}
 						isEditMode={isCurrentlyEditing}
+						isDrafted={slot.isDrafted}
 						onRemove={handleRemovePokemon}
 					/>
 				))}
