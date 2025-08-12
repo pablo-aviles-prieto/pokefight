@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import PokemonRepository from '@/services/pokemon-repository';
 import { useTeamsStore } from '@/stores/teams-store';
@@ -7,14 +7,19 @@ import { PokemonCard } from './pokemon-card';
 import { PokemonError } from './pokemon-error';
 import { PokemonHeader } from './pokemon-header';
 import { PokemonLoadMore } from './pokemon-load-more';
+import { PokemonSearchFilter } from './pokemon-search-filter';
 import { PokemonSkeleton } from './pokemon-skeleton';
 
 export const PokemonsList = () => {
 	const { ref, inView } = useInView();
 	const { editingTeamId, getEditingTeam, addPokemonToEditingTeam } = useTeamsStore();
 
+	// Search and filter state
+	const [searchPokemon, setSearchPokemon] = useState('');
+	const [selectedTypes, setSelectedTypes] = useState([]);
+
 	const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } = useInfiniteQuery(
-		PokemonRepository.getPokemonsQueryOptions({ limit: 20 }),
+		PokemonRepository.getPokemonsQueryOptions({ limit: 20, searchWord: searchPokemon, types: selectedTypes }),
 	);
 
 	useEffect(() => {
@@ -41,6 +46,8 @@ export const PokemonsList = () => {
 		return editingTeam?.pokemons.some((p) => p.id === pokemonId) || false;
 	};
 
+	if (!editingTeamId) return null;
+
 	if (isLoading) {
 		return (
 			<div className='w-full max-w-6xl mx-auto p-6'>
@@ -64,30 +71,47 @@ export const PokemonsList = () => {
 		);
 	}
 
-	if (!editingTeamId) return null;
-
-	const allPokemons = data?.pages.flatMap((page) => page.pokemon) || [];
+	const allPokemons = data?.pages.flatMap((page) => page.pokemons) || [];
 
 	return (
 		<div className='w-full max-w-6xl mx-auto p-6'>
 			<PokemonHeader />
 
-			<div className='mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg'>
-				<div className='text-blue-800 font-medium'>
-					{isTeamFull() ? 'Team is full!' : 'Click on Pokémon to add to your team'}
-				</div>
-			</div>
+			<PokemonSearchFilter
+				search={searchPokemon}
+				setSearch={setSearchPokemon}
+				selectedTypes={selectedTypes}
+				setSelectedTypes={setSelectedTypes}
+			/>
 
-			<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4'>
-				{allPokemons.map((pokemon) => (
-					<PokemonCard
-						key={pokemon.id}
-						pokemon={pokemon}
-						onClick={handlePokemonClick}
-						disabled={editingTeamId && (isTeamFull() || isPokemonInTeam(pokemon.id))}
-					/>
-				))}
-			</div>
+			{allPokemons.length > 0 && (
+				<div className='mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg'>
+					<div className='text-blue-800 font-medium'>
+						{isTeamFull() ? 'Team is full!' : 'Click on Pokémon to add to your team'}
+					</div>
+				</div>
+			)}
+
+			{allPokemons.length === 0 ? (
+				<div className='text-center py-8'>
+					<p className='text-gray-500 text-lg'>
+						{searchPokemon || selectedTypes.length > 0
+							? 'No Pokémon found matching your filters. Try adjusting your search criteria.'
+							: 'No Pokémon available.'}
+					</p>
+				</div>
+			) : (
+				<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4'>
+					{allPokemons.map((pokemon) => (
+						<PokemonCard
+							key={pokemon.id}
+							pokemon={pokemon}
+							onClick={handlePokemonClick}
+							disabled={editingTeamId && (isTeamFull() || isPokemonInTeam(pokemon.id))}
+						/>
+					))}
+				</div>
+			)}
 
 			<PokemonLoadMore ref={ref} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} />
 		</div>
