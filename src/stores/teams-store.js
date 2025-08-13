@@ -2,16 +2,22 @@ import { v4 as uuidv4 } from 'uuid';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+// ** Types **
 // PublishedSnapshot: { name, pokemons }
+// Pokemon: { id, name, types, sprite, height, weight, stats }
+// Stats: { hp, attack, defense, specialAttack, specialDefense, speed }
+
+// ** Team Store Interface **
 /*
 	Teams: {
 		id: uuidv4,
 		name: string,
-		pokemons: any[],
-		isDraft: boolean,
+		pokemons: Pokemon[],
+		isDraft: boolean,£
 		publishedSnapshot: PublishedSnapshot
 	}[]
 */
+// editingTeamId: uuidv4 | null
 
 export const useTeamsStore = create(
 	persist(
