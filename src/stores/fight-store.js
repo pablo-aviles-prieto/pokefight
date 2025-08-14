@@ -18,7 +18,7 @@ import { create } from 'zustand';
     winnerTeam: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'},
   }[]
 */
-// Status: 'idle' | 'in-progress' | 'finished'
+// Status: 'idle' | 'in-progress' | 'finished' | 'selecting-teams'
 // Champion: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'} | null
 // CurrentRound: integer
 
@@ -44,6 +44,10 @@ export const useFightStore = create((set, get) => ({
 		if (!get().teamB) {
 			set({ teamB: parsedTeam });
 		}
+	},
+
+	startSelectingTeams: () => {
+		set({ status: 'selecting-teams' });
 	},
 
 	startFight: () => {

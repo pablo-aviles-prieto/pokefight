@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
+import { Button } from '@/components/button';
 import { useDebouncer } from '@/hooks/use-debouncer';
 import PokemonRepository from '@/services/pokemon-repository';
 
@@ -77,15 +78,9 @@ export const PokemonSearchFilter = ({ search, setSearch, selectedTypes, setSelec
 
 			{/* Clear Filters Button */}
 			{(localSearch || selectedTypes.length > 0) && (
-				<div>
-					<button
-						type='button'
-						onClick={clearFilters}
-						className='border-gray-300 border px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors'
-					>
-						Clear all filters
-					</button>
-				</div>
+				<Button variant='gray' style='outlined' onClick={clearFilters}>
+					Clear all filters
+				</Button>
 			)}
 
 			{/* Active Filters Display */}

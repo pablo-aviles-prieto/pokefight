@@ -1,12 +1,15 @@
 import { useState } from 'react';
+import { Button } from '@/components/button';
 import { SectionWrapper } from '@/components/section-wrapper';
 import { TeamCard } from '@/features/teams/components/card/team-card';
 import { TeamForm } from '@/features/teams/components/team-form';
 import { TeamsEmptyState } from '@/features/teams/components/teams-empty-state';
+import { useFightStore } from '@/stores/fight-store';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const Teams = () => {
 	const { teams, createTeam } = useTeamsStore();
+	const { status } = useFightStore();
 	const [isAddingTeam, setIsAddingTeam] = useState(false);
 
 	const handleAddTeam = () => {
@@ -22,13 +25,9 @@ export const Teams = () => {
 			title='My Teams'
 			description='Manage your teams and their Pokémon'
 			actions={
-				<button
-					type='button'
-					onClick={handleAddTeam}
-					className='bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors'
-				>
+				<Button variant='blue' onClick={handleAddTeam}>
 					Add New Team
-				</button>
+				</Button>
 			}
 		>
 			{/* Add Team Form */}

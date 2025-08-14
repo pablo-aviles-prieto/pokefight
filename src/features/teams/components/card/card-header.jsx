@@ -45,20 +45,10 @@ export const CardHeader = ({
 			)}
 
 			<div className='flex gap-1'>
-				<button
-					type='button'
-					onClick={handleStartEditing}
-					className='cursor-pointer text-blue-500 hover:text-blue-600 p-1'
-					title='Edit team'
-				>
+				<button type='button' onClick={handleStartEditing} className='cursor-pointer p-1' title='Edit team'>
 					✏️
 				</button>
-				<button
-					type='button'
-					onClick={() => deleteTeam(team.id)}
-					className='cursor-pointer text-red-500 hover:text-red-600 p-1'
-					title='Delete team'
-				>
+				<button type='button' onClick={() => deleteTeam(team.id)} className='cursor-pointer' title='Delete team'>
 					🗑️
 				</button>
 			</div>

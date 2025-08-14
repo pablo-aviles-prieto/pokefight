@@ -48,6 +48,7 @@ export const PokemonsList = () => {
 
 	if (!editingTeamId) return null;
 
+	// TODO: Use the pokemon skeleton in a ternary operator in the allPokemons map renderer
 	if (isLoading) {
 		return (
 			<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>

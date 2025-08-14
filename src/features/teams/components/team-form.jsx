@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/button';
 
 export const TeamForm = ({ onAdd, onCancel }) => {
 	const [teamName, setTeamName] = useState('');
@@ -34,20 +35,12 @@ export const TeamForm = ({ onAdd, onCancel }) => {
 					className='flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500'
 					onKeyDown={handleKeyDown}
 				/>
-				<button
-					type='button'
-					onClick={handleSubmit}
-					className='bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors'
-				>
+				<Button onClick={handleSubmit} variant='green'>
 					Save
-				</button>
-				<button
-					type='button'
-					onClick={handleCancel}
-					className='bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors'
-				>
+				</Button>
+				<Button onClick={handleCancel} variant='gray'>
 					Cancel
-				</button>
+				</Button>
 			</div>
 		</div>
 	);
