@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import { SectionWrapper } from '@/components/section-wrapper';
 import { TeamCard } from '@/features/teams/components/card/team-card';
 import { TeamForm } from '@/features/teams/components/team-form';
 import { TeamsEmptyState } from '@/features/teams/components/teams-empty-state';
-import { TeamsHeader } from '@/features/teams/components/teams-header';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const Teams = () => {
@@ -18,9 +18,19 @@ export const Teams = () => {
 	};
 
 	return (
-		<div className='w-full max-w-6xl mx-auto p-6'>
-			<TeamsHeader onAddTeam={handleAddTeam} />
-
+		<SectionWrapper
+			title='My Teams'
+			description='Manage your teams and their Pokémon'
+			actions={
+				<button
+					type='button'
+					onClick={handleAddTeam}
+					className='bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors'
+				>
+					Add New Team
+				</button>
+			}
+		>
 			{/* Add Team Form */}
 			{isAddingTeam && (
 				<TeamForm
@@ -42,6 +52,6 @@ export const Teams = () => {
 					))}
 				</div>
 			)}
-		</div>
+		</SectionWrapper>
 	);
 };

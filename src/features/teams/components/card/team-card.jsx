@@ -6,8 +6,8 @@ import { CardHeader } from '@/features/teams/components/card/card-header';
 import { PokemonSlot } from '@/features/teams/components/card/pokemon-slot';
 import { ReorderSection } from '@/features/teams/components/card/reorder-section';
 import { TeamStatus } from '@/features/teams/components/card/team-status';
+import { isPokemonDrafted } from '@/features/teams/lib/utils';
 import { useDebouncer } from '@/hooks/use-debouncer';
-import { isPokemonDrafted } from '@/lib/utils';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const TeamCard = ({ team }) => {
