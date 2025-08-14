@@ -13,8 +13,8 @@ import { create } from 'zustand';
     round: integer,
     pokemonTeamA: Pokemon,
     pokemonTeamB: Pokemon,
-    winner: Pokemon,
-    loser: Pokemon,
+    winnerPokemon: Pokemon,
+    loserPokemon: Pokemon,
     winnerTeam: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'},
   }[]
 */
@@ -45,6 +45,7 @@ export const useFightStore = create((set, get) => ({
 			set({ teamB: parsedTeam });
 		}
 	},
+
 	startFight: () => {
 		const teamA = get().teamA;
 		const teamB = get().teamB;
@@ -52,5 +53,67 @@ export const useFightStore = create((set, get) => ({
 
 		set({ status: 'in-progress', currentRound: 0 });
 	},
+
 	resetFight: () => set({ teamA: null, teamB: null, rounds: [], status: 'idle', champion: null, currentRound: 0 }),
+
+	getCurrentFighters: () => {
+		const { teamA, teamB } = get();
+		if (!teamA || !teamB) return null;
+		return {
+			pokemonA: teamA.pokemons[teamA.nextPokemonIndex],
+			pokemonB: teamB.pokemons[teamB.nextPokemonIndex],
+		};
+	},
+
+	markPokemonAsDefeatedAndSetNextPokemon: (teamSlot) => {
+		set((state) => {
+			const teamKey = teamSlot === 'TeamA' ? 'teamA' : 'teamB';
+			const team = state[teamKey];
+			if (!team) return {};
+			const updatedPokemons = [...team.pokemons];
+			updatedPokemons[team.nextPokemonIndex].isAlive = false;
+			return {
+				[teamKey]: {
+					...team,
+					pokemons: updatedPokemons,
+					nextPokemonIndex: team.nextPokemonIndex + 1,
+				},
+			};
+		});
+	},
+
+	nextRound: (winnerPokemon, loserPokemon, winnerTeamSlot) => {
+		const { currentRound, rounds, teamA, teamB } = get();
+		const winnerTeam =
+			winnerTeamSlot === 'TeamA'
+				? { id: teamA.id, name: teamA.name, slot: 'TeamA' }
+				: { id: teamB.id, name: teamB.name, slot: 'TeamB' };
+
+		set((state) => ({
+			rounds: [
+				...rounds,
+				{
+					round: currentRound + 1,
+					pokemonTeamA: state.teamA.pokemons[state.teamA.nextPokemonIndex],
+					pokemonTeamB: state.teamB.pokemons[state.teamB.nextPokemonIndex],
+					winnerPokemon,
+					loserPokemon,
+					winnerTeam,
+				},
+			],
+			currentRound: state.currentRound + 1,
+		}));
+
+		get().markPokemonAsDefeatedAndSetNextPokemon(winnerTeamSlot === 'TeamA' ? 'TeamB' : 'TeamA');
+	},
+
+	setChampion: (teamSlot) => {
+		const { teamA, teamB } = get();
+		const champion =
+			teamSlot === 'TeamA'
+				? { id: teamA.id, name: teamA.name, slot: 'TeamA' }
+				: { id: teamB.id, name: teamB.name, slot: 'TeamB' };
+
+		set({ champion, status: 'finished' });
+	},
 }));
