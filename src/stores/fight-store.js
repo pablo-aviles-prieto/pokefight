@@ -18,9 +18,9 @@ import { create } from 'zustand';
     winnerTeam: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'},
   }[]
 */
+// CurrentRound: integer
 // Status: 'idle' | 'in-progress' | 'finished' | 'selecting-teams'
 // Champion: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'} | null
-// CurrentRound: integer
 
 export const useFightStore = create((set, get) => ({
 	teamA: null,
@@ -30,20 +30,41 @@ export const useFightStore = create((set, get) => ({
 	status: 'idle',
 	champion: null,
 
-	createTeam: (team) => {
+	computed: {
+		get isSelectingTeams() {
+			return get().status === 'selecting-teams';
+		},
+	},
+
+	addTeam: (team) => {
+		// Deselecting the team if it is already selected
+		if (get().teamA?.id === team.id) {
+			set({ teamA: null });
+			return;
+		}
+		if (get().teamB?.id === team.id) {
+			set({ teamB: null });
+			return;
+		}
+
 		const parsedTeam = {
 			id: team.id,
 			name: team.name,
 			pokemons: team.pokemons.map((pokemon) => ({ ...pokemon, isAlive: true })),
 			nextPokemonIndex: 0,
 		};
-		if (!get().teamA) {
-			set({ teamA: parsedTeam });
-			return;
-		}
-		if (!get().teamB) {
-			set({ teamB: parsedTeam });
-		}
+
+		set((state) => ({
+			teamA: !state.teamA ? parsedTeam : state.teamA,
+			teamB: state.teamA && !state.teamB ? parsedTeam : state.teamB,
+		}));
+	},
+
+	removeTeam: (teamId) => {
+		set((state) => ({
+			teamA: state.teamA.id === teamId ? null : state.teamA,
+			teamB: state.teamB.id === teamId ? null : state.teamB,
+		}));
 	},
 
 	startSelectingTeams: () => {
@@ -58,7 +79,15 @@ export const useFightStore = create((set, get) => ({
 		set({ status: 'in-progress', currentRound: 0 });
 	},
 
-	resetFight: () => set({ teamA: null, teamB: null, rounds: [], status: 'idle', champion: null, currentRound: 0 }),
+	resetFight: () =>
+		set({
+			teamA: null,
+			teamB: null,
+			rounds: [],
+			status: 'idle',
+			champion: null,
+			currentRound: 0,
+		}),
 
 	getCurrentFighters: () => {
 		const { teamA, teamB } = get();

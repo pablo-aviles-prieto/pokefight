@@ -5,16 +5,29 @@ import { useTeamsStore } from '@/stores/teams-store';
 
 export const FightDashboard = () => {
 	const { editingTeamId } = useTeamsStore();
-	const { startFight, teamA, teamB, startSelectingTeams } = useFightStore();
+	const {
+		startFight,
+		resetFight,
+		teamA,
+		teamB,
+		startSelectingTeams,
+		computed: { isSelectingTeams: isSelectingFightingTeams },
+	} = useFightStore();
 
 	if (editingTeamId) return null;
 
 	return (
 		<SectionWrapper title='Fight Dashboard' description='Select your team and start the fight'>
 			<div className='flex items-center gap-8'>
-				<Button variant='amber' disabled={teamA && teamB} onClick={startSelectingTeams}>
-					Select Teams
-				</Button>
+				{isSelectingFightingTeams ? (
+					<Button variant='red' onClick={resetFight}>
+						Cancel Team Selection
+					</Button>
+				) : (
+					<Button variant='amber' disabled={teamA && teamB} onClick={startSelectingTeams}>
+						Select Teams
+					</Button>
+				)}
 				<Button variant='blue' disabled={!teamA || !teamB} onClick={startFight}>
 					Start Fight
 				</Button>

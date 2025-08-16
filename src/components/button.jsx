@@ -13,6 +13,7 @@ export const Button = ({ children, className, variant = 'blue', style = 'solid',
 					gray: 'bg-gray-500 hover:bg-gray-600 text-white',
 					orange: 'bg-orange-500 hover:bg-orange-600 text-white',
 					cyan: 'bg-cyan-600 hover:bg-cyan-700 text-white',
+					red: 'bg-red-500 hover:bg-red-600 text-white',
 				},
 				style: {
 					solid: '',

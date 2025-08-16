@@ -8,6 +8,8 @@ import { ReorderSection } from '@/features/teams/components/card/reorder-section
 import { TeamStatus } from '@/features/teams/components/card/team-status';
 import { isPokemonDrafted } from '@/features/teams/lib/utils';
 import { useDebouncer } from '@/hooks/use-debouncer';
+import { cn } from '@/lib/utils';
+import { useFightStore } from '@/stores/fight-store';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const TeamCard = ({ team }) => {
@@ -20,10 +22,18 @@ export const TeamCard = ({ team }) => {
 		revertTeamToPublishedSnapshot,
 		reorderEditingTeamPokemons,
 	} = useTeamsStore();
+	const {
+		teamA: fightingTeamA,
+		teamB: fightingTeamB,
+		addTeam: addFightingTeam,
+		computed: { isSelectingTeams: isSelectingFightingTeams },
+	} = useFightStore();
 	const [editingName, setEditingName] = useState(team.name);
 	const debouncedName = useDebouncer(editingName);
 
 	const isCurrentlyEditing = editingTeamId === team.id;
+	const isTeamSelectableToFight = team.pokemons.length === 6 && !isCurrentlyEditing && !team.isDraft;
+	const isTeamAlreadySelected = fightingTeamA?.id === team.id || fightingTeamB?.id === team.id;
 
 	// Configure sensors for drag and drop
 	const sensors = useSensors(
@@ -90,8 +100,34 @@ export const TeamCard = ({ team }) => {
 	// Only include non-empty slots for drag and drop
 	const draggableIds = pokemonSlots.filter((slot) => !slot.isEmpty).map((slot) => slot.id);
 
+	const handleTeamClick = (team) => {
+		if (isSelectingFightingTeams && isTeamSelectableToFight) {
+			addFightingTeam(team);
+		}
+	};
+
 	return (
-		<div className='bg-white border flex gap-4 flex-col border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow justify-between'>
+		// biome-ignore lint/a11y/useSemanticElements: <This block has nested buttons>
+		<div
+			role='button'
+			tabIndex={0}
+			onKeyDown={(e) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					handleTeamClick(team);
+				}
+			}}
+			onClick={() => handleTeamClick(team)}
+			className={cn(
+				'bg-white border flex gap-4 flex-col border-gray-200 rounded-lg p-4 shadow-sm justify-between',
+				isSelectingFightingTeams &&
+					'[&_button]:pointer-events-none [&_button]:opacity-50 [&_button]:cursor-not-allowed',
+				isSelectingFightingTeams &&
+					isTeamSelectableToFight &&
+					'cursor-pointer border-amber-400 hover:border-amber-500 hover:shadow-md transition-shadow',
+				isSelectingFightingTeams && isTeamAlreadySelected && 'border-green-400 hover:border-green-400',
+				isSelectingFightingTeams && !isTeamSelectableToFight && 'cursor-not-allowed border-red-400 pointer-events-none',
+			)}
+		>
 			<div className='space-y-3'>
 				<CardHeader
 					isCurrentlyEditing={isCurrentlyEditing}

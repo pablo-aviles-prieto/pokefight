@@ -9,8 +9,10 @@ import { useTeamsStore } from '@/stores/teams-store';
 
 export const Teams = () => {
 	const { teams, createTeam } = useTeamsStore();
-	const { status } = useFightStore();
 	const [isAddingTeam, setIsAddingTeam] = useState(false);
+	const {
+		computed: { isSelectingTeams: isSelectingFightingTeams },
+	} = useFightStore();
 
 	const handleAddTeam = () => {
 		setIsAddingTeam(true);
@@ -23,7 +25,9 @@ export const Teams = () => {
 	return (
 		<SectionWrapper
 			title='My Teams'
-			description='Manage your teams and their Pokémon'
+			description={
+				isSelectingFightingTeams ? 'Select your teams to start the fight' : 'Manage your teams and their Pokémon'
+			}
 			actions={
 				<Button variant='blue' onClick={handleAddTeam}>
 					Add New Team
