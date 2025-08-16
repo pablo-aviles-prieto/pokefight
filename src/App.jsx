@@ -1,6 +1,6 @@
 import { FightDashboard } from '@/features/fight/components/dashboard';
-import { PokemonsList } from './features/pokemons/components/list';
-import { Teams } from './features/teams/components/teams';
+import { PokemonsList } from '@/features/pokemons/components/list';
+import { Teams } from '@/features/teams/components/teams';
 
 export const App = () => {
 	return (

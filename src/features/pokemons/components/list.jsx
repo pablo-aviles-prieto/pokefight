@@ -2,13 +2,13 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { SectionWrapper } from '@/components/section-wrapper';
+import { PokemonCard } from '@/features/pokemons/components/pokemon-card';
+import { PokemonError } from '@/features/pokemons/components/pokemon-error';
+import { PokemonLoadMore } from '@/features/pokemons/components/pokemon-load-more';
+import { PokemonSearchFilter } from '@/features/pokemons/components/pokemon-search-filter';
+import { PokemonSkeleton } from '@/features/pokemons/components/pokemon-skeleton';
 import PokemonRepository from '@/services/pokemon-repository';
 import { useTeamsStore } from '@/stores/teams-store';
-import { PokemonCard } from './pokemon-card';
-import { PokemonError } from './pokemon-error';
-import { PokemonLoadMore } from './pokemon-load-more';
-import { PokemonSearchFilter } from './pokemon-search-filter';
-import { PokemonSkeleton } from './pokemon-skeleton';
 
 export const PokemonsList = () => {
 	const { ref, inView } = useInView();
