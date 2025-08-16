@@ -34,6 +34,9 @@ export const useFightStore = create((set, get) => ({
 		get isSelectingTeams() {
 			return get().status === 'selecting-teams';
 		},
+		get isFighting() {
+			return get().status === 'in-progress';
+		},
 	},
 
 	addTeam: (team) => {
