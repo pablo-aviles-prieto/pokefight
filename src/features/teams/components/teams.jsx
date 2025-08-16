@@ -29,7 +29,7 @@ export const Teams = () => {
 				isSelectingFightingTeams ? 'Select your teams to start the fight' : 'Manage your teams and their Pokémon'
 			}
 			actions={
-				<Button variant='blue' onClick={handleAddTeam}>
+				<Button disabled={isSelectingFightingTeams} variant='blue' onClick={handleAddTeam}>
 					Add New Team
 				</Button>
 			}

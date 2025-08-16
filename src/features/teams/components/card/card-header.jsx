@@ -11,11 +11,7 @@ export const CardHeader = ({
 	handleCancelEditing,
 }) => {
 	const { deleteTeam, saveEditingTeam } = useTeamsStore();
-	const {
-		teamA: fightingTeamA,
-		teamB: fightingTeamB,
-		computed: { isSelectingTeams: isSelectingFightingTeams },
-	} = useFightStore();
+	const { teamA: fightingTeamA, teamB: fightingTeamB } = useFightStore();
 
 	const isFightingTeam = fightingTeamA?.id === team.id || fightingTeamB?.id === team.id;
 
@@ -56,16 +52,14 @@ export const CardHeader = ({
 				</div>
 			)}
 
-			{!isSelectingFightingTeams && (
-				<div className='flex gap-1'>
-					<button type='button' onClick={handleStartEditing} className='cursor-pointer p-1' title='Edit team'>
-						✏️
-					</button>
-					<button type='button' onClick={() => deleteTeam(team.id)} className='cursor-pointer' title='Delete team'>
-						🗑️
-					</button>
-				</div>
-			)}
+			<div className='flex gap-1'>
+				<button type='button' onClick={handleStartEditing} className='cursor-pointer p-1' title='Edit team'>
+					✏️
+				</button>
+				<button type='button' onClick={() => deleteTeam(team.id)} className='cursor-pointer' title='Delete team'>
+					🗑️
+				</button>
+			</div>
 		</div>
 	);
 };
