@@ -1,4 +1,5 @@
 import { cn } from '@/lib/utils';
+import { useFightStore } from '@/stores/fight-store';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const CardHeader = ({
@@ -10,6 +11,9 @@ export const CardHeader = ({
 	handleCancelEditing,
 }) => {
 	const { deleteTeam, saveEditingTeam } = useTeamsStore();
+	const { teamA: fightingTeamA, teamB: fightingTeamB } = useFightStore();
+
+	const isFightingTeam = fightingTeamA?.id === team.id || fightingTeamB?.id === team.id;
 
 	const hasNameChanged = team.publishedSnapshot?.name && team.name !== team.publishedSnapshot.name;
 	const previousName = team.publishedSnapshot?.name;
@@ -23,15 +27,14 @@ export const CardHeader = ({
 	};
 
 	return (
-		<div className='flex justify-between items-start'>
+		<div className='flex justify-between items-start gap-1'>
 			{isCurrentlyEditing ? (
 				<input
 					type='text'
 					value={editingName}
 					onChange={(e) => setEditingName(e.target.value)}
 					className={cn(
-						'text-lg font-semibold text-gray-800 bg-transparent border-b border-gray-300',
-						'focus:outline-none focus:border-blue-500',
+						'text-lg font-semibold text-gray-800 bg-transparent border-b border-gray-300 focus:outline-none focus:border-blue-500',
 					)}
 					onKeyDown={handleKeyDown}
 					// biome-ignore lint/a11y/noAutofocus: editing mode should focus input
@@ -39,26 +42,21 @@ export const CardHeader = ({
 				/>
 			) : (
 				<div className='flex gap-3 items-center'>
-					<h3 className='text-lg font-semibold text-gray-800'>{team.name}</h3>
+					<h3 className='text-lg font-semibold text-gray-800 flex-1 truncate'>{team.name}</h3>
 					{hasNameChanged && <span className='text-sm text-orange-500 italic'>({previousName})</span>}
+					{isFightingTeam && (
+						<span className='text-sm font-semibold text-amber-500 italic'>
+							(Fighting as {fightingTeamA?.id === team.id ? 'Team A' : 'Team B'})
+						</span>
+					)}
 				</div>
 			)}
 
 			<div className='flex gap-1'>
-				<button
-					type='button'
-					onClick={handleStartEditing}
-					className='cursor-pointer text-blue-500 hover:text-blue-600 p-1'
-					title='Edit team'
-				>
+				<button type='button' onClick={handleStartEditing} className='cursor-pointer p-1' title='Edit team'>
 					✏️
 				</button>
-				<button
-					type='button'
-					onClick={() => deleteTeam(team.id)}
-					className='cursor-pointer text-red-500 hover:text-red-600 p-1'
-					title='Delete team'
-				>
+				<button type='button' onClick={() => deleteTeam(team.id)} className='cursor-pointer' title='Delete team'>
 					🗑️
 				</button>
 			</div>

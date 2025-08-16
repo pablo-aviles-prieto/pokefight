@@ -1,3 +1,4 @@
+import { Button } from '@/components/button';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const TeamStatus = ({ team, isCurrentlyEditing, handleCancelEditing }) => {
@@ -18,23 +19,13 @@ export const TeamStatus = ({ team, isCurrentlyEditing, handleCancelEditing }) =>
 				<div className='inline-flex items-center gap-2 text-orange-500'>
 					<span>• Draft</span>
 					{team.publishedSnapshot && (
-						<button
-							type='button'
-							onClick={handleCancelEditing}
-							className='cursor-pointer border border-orange-500 rounded-sm hover:text-white hover:bg-orange-500 p-1'
-							title='Revert changes'
-						>
+						<Button variant='orange' style='outlined' onClick={handleCancelEditing} title='Revert changes'>
 							Revert
-						</button>
+						</Button>
 					)}
-					<button
-						type='button'
-						onClick={() => saveTeamById(team.id)}
-						className='cursor-pointer border border-green-500 rounded-sm text-green-500 hover:text-white hover:bg-green-500 p-1'
-						title='Save draft'
-					>
+					<Button variant='green' style='outlined' onClick={() => saveTeamById(team.id)} title='Save draft'>
 						Save draft
-					</button>
+					</Button>
 				</div>
 			)}
 		</div>

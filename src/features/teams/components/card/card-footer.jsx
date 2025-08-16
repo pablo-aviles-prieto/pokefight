@@ -1,3 +1,4 @@
+import { Button } from '@/components/button';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const CardFooter = ({ team, isCurrentlyEditing, handleStartEditing, handleCancelEditing }) => {
@@ -6,33 +7,21 @@ export const CardFooter = ({ team, isCurrentlyEditing, handleStartEditing, handl
 	if (isCurrentlyEditing) {
 		return (
 			<div className='flex gap-2'>
-				<button
-					type='button'
-					onClick={saveEditingTeam}
-					className='flex-1 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg transition-colors'
-				>
+				<Button variant='green' onClick={saveEditingTeam} className='w-full'>
 					Save Team
-				</button>
+				</Button>
 				{team.publishedSnapshot && (
-					<button
-						type='button'
-						onClick={handleCancelEditing}
-						className='flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg transition-colors'
-					>
+					<Button variant='gray' onClick={handleCancelEditing} className='w-full'>
 						{team.isDraft ? 'Revert' : 'Cancel'}
-					</button>
+					</Button>
 				)}
 			</div>
 		);
 	}
 
 	return (
-		<button
-			type='button'
-			onClick={handleStartEditing}
-			className='w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition-colors'
-		>
+		<Button variant='blue' onClick={handleStartEditing} className='w-full'>
 			{team.pokemons.length === 0 ? 'Add Pokémon' : 'Edit Team'}
-		</button>
+		</Button>
 	);
 };

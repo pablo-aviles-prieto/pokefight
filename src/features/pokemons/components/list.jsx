@@ -1,14 +1,14 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { SectionWrapper } from '@/components/section-wrapper';
+import { PokemonCard } from '@/features/pokemons/components/pokemon-card';
+import { PokemonError } from '@/features/pokemons/components/pokemon-error';
+import { PokemonLoadMore } from '@/features/pokemons/components/pokemon-load-more';
+import { PokemonSearchFilter } from '@/features/pokemons/components/pokemon-search-filter';
+import { PokemonSkeleton } from '@/features/pokemons/components/pokemon-skeleton';
 import PokemonRepository from '@/services/pokemon-repository';
 import { useTeamsStore } from '@/stores/teams-store';
-import { PokemonCard } from './pokemon-card';
-import { PokemonError } from './pokemon-error';
-import { PokemonHeader } from './pokemon-header';
-import { PokemonLoadMore } from './pokemon-load-more';
-import { PokemonSearchFilter } from './pokemon-search-filter';
-import { PokemonSkeleton } from './pokemon-skeleton';
 
 export const PokemonsList = () => {
 	const { ref, inView } = useInView();
@@ -48,35 +48,32 @@ export const PokemonsList = () => {
 
 	if (!editingTeamId) return null;
 
+	// TODO: Use the pokemon skeleton in a ternary operator in the allPokemons map renderer
 	if (isLoading) {
 		return (
-			<div className='w-full max-w-6xl mx-auto p-6'>
-				<PokemonHeader />
+			<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>
 				<div className='grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4'>
 					{Array.from({ length: 20 }, (_, index) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: skeleton loading state
 						<PokemonSkeleton key={`skeleton-${index}`} />
 					))}
 				</div>
-			</div>
+			</SectionWrapper>
 		);
 	}
 
 	if (isError) {
 		return (
-			<div className='w-full max-w-6xl mx-auto p-6'>
-				<PokemonHeader />
+			<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>
 				<PokemonError error={error} />
-			</div>
+			</SectionWrapper>
 		);
 	}
 
 	const allPokemons = data?.pages.flatMap((page) => page.pokemons) || [];
 
 	return (
-		<div className='w-full max-w-6xl mx-auto p-6'>
-			<PokemonHeader />
-
+		<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>
 			<PokemonSearchFilter
 				search={searchPokemon}
 				setSearch={setSearchPokemon}
@@ -114,6 +111,6 @@ export const PokemonsList = () => {
 			)}
 
 			<PokemonLoadMore ref={ref} hasNextPage={hasNextPage} isFetchingNextPage={isFetchingNextPage} />
-		</div>
+		</SectionWrapper>
 	);
 };

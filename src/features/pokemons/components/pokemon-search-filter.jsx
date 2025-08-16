@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { Button } from '@/components/button';
 import { useDebouncer } from '@/hooks/use-debouncer';
 import PokemonRepository from '@/services/pokemon-repository';
 
 export const PokemonSearchFilter = ({ search, setSearch, selectedTypes, setSelectedTypes }) => {
 	const [localSearch, setLocalSearch] = useState(search);
 	const debouncedSearch = useDebouncer(localSearch, 300);
+	const pokemonSearchId = useId();
+	const pokemonFilterId = useId();
 
 	const { data: types, isLoading: typesLoading } = useQuery(PokemonRepository.getPokemonTypesQueryOptions());
 
@@ -27,11 +30,11 @@ export const PokemonSearchFilter = ({ search, setSearch, selectedTypes, setSelec
 		<div className='mb-6 space-y-4'>
 			{/* Search Input */}
 			<div>
-				<label htmlFor='pokemon-search' className='block text-sm font-medium text-gray-700 mb-2'>
+				<label htmlFor={pokemonSearchId} className='block text-sm font-medium text-gray-700 mb-2'>
 					Search Pokémon
 				</label>
 				<input
-					id='pokemon-search'
+					id={pokemonSearchId}
 					type='text'
 					placeholder='Search by name...'
 					value={localSearch}
@@ -42,11 +45,11 @@ export const PokemonSearchFilter = ({ search, setSearch, selectedTypes, setSelec
 
 			{/* Type Filter */}
 			<div>
-				<label htmlFor='type-filter' className='block text-sm font-medium text-gray-700 mb-2'>
+				<label htmlFor={pokemonFilterId} className='block text-sm font-medium text-gray-700 mb-2'>
 					Filter by Type
 				</label>
 				{typesLoading ? (
-					<div id='type-filter' className='flex flex-wrap gap-2'>
+					<div id={pokemonFilterId} className='flex flex-wrap gap-2'>
 						{Array.from({ length: 6 }, (_, i) => (
 							<div
 								// biome-ignore lint/suspicious/noArrayIndexKey: <Indexing skeletons>
@@ -77,15 +80,9 @@ export const PokemonSearchFilter = ({ search, setSearch, selectedTypes, setSelec
 
 			{/* Clear Filters Button */}
 			{(localSearch || selectedTypes.length > 0) && (
-				<div>
-					<button
-						type='button'
-						onClick={clearFilters}
-						className='border-gray-300 border px-4 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors'
-					>
-						Clear all filters
-					</button>
-				</div>
+				<Button variant='gray' style='outlined' onClick={clearFilters}>
+					Clear all filters
+				</Button>
 			)}
 
 			{/* Active Filters Display */}
