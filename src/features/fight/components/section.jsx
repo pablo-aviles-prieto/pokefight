@@ -1,4 +1,4 @@
-import { FightBoard } from '@/features/fight/components/board';
+import { FightBoard } from '@/features/fight/components/board/board';
 import { FightSettingActions } from '@/features/fight/components/setting-actions';
 import { useTeamsStore } from '@/stores/teams-store';
 
