@@ -37,6 +37,9 @@ export const useFightStore = create((set, get) => ({
 		get isFighting() {
 			return get().status === 'in-progress';
 		},
+		get isFinished() {
+			return get().status === 'finished';
+		},
 	},
 
 	addTeam: (team) => {
@@ -101,6 +104,7 @@ export const useFightStore = create((set, get) => ({
 		};
 	},
 
+	// TODO: Extract into separate methods
 	markPokemonAsDefeatedAndSetNextPokemon: (teamSlot) => {
 		set((state) => {
 			const teamKey = teamSlot === 'TeamA' ? 'teamA' : 'teamB';
@@ -140,7 +144,13 @@ export const useFightStore = create((set, get) => ({
 			currentRound: state.currentRound + 1,
 		}));
 
-		get().markPokemonAsDefeatedAndSetNextPokemon(winnerTeamSlot === 'TeamA' ? 'TeamB' : 'TeamA');
+		const loserTeamSlot = winnerTeamSlot === 'TeamA' ? 'TeamB' : 'TeamA';
+		const loserTeam = loserTeamSlot === 'TeamA' ? teamA : teamB;
+
+		get().markPokemonAsDefeatedAndSetNextPokemon(loserTeamSlot);
+		if (loserTeam.nextPokemonIndex + 1 >= loserTeam.pokemons.length) {
+			get().setChampion(winnerTeamSlot);
+		}
 	},
 
 	setChampion: (teamSlot) => {
