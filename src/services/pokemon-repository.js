@@ -27,14 +27,9 @@ class PokemonRepository {
 			name: detail.name,
 			types: detail.types.map((type) => type.type.name),
 			sprite: detail.sprites.front_default,
-			height: detail.height,
-			weight: detail.weight,
 			stats: {
-				hp: stats.hp || 0,
 				attack: stats.attack || 0,
 				defense: stats.defense || 0,
-				specialAttack: stats['special-attack'] || 0,
-				specialDefense: stats['special-defense'] || 0,
 				speed: stats.speed || 0,
 			},
 		};

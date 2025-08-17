@@ -3,9 +3,12 @@ import { FightSettingActions } from '@/features/fight/components/setting-actions
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const FightSection = () => {
-	const { editingTeamId } = useTeamsStore();
+	const { editingTeamId, teams } = useTeamsStore();
 
-	if (editingTeamId) return null;
+	const fightableTeamsCount = teams.filter((team) => team.pokemons.length === 6 && !team.isDraft).length;
+	const hasEnoughFightableTeams = fightableTeamsCount >= 2;
+
+	if (editingTeamId || !hasEnoughFightableTeams) return null;
 
 	return (
 		<>

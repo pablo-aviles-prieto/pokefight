@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 
 // ** Types **
-// Pokemon: { id, name, types, sprite, height, weight, stats, isAlive }
-// Stats: { hp, attack, defense, specialAttack, specialDefense, speed }
+// Pokemon: { id, name, types, sprite, stats, isAlive }
+// Stats: { hp, attack, defense, speed }
 // Team: { id, name, pokemons, nextPokemonIndex }
 
 // ** Fight Store Interface **

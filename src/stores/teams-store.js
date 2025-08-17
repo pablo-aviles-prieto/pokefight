@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 // ** Types **
 // PublishedSnapshot: { name, pokemons }
-// Pokemon: { id, name, types, sprite, height, weight, stats }
+// Pokemon: { id, name, types, sprite, stats }
 // Stats: { hp, attack, defense, specialAttack, specialDefense, speed }
 
 // ** Team Store Interface **
@@ -13,7 +13,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 		id: uuidv4,
 		name: string,
 		pokemons: Pokemon[],
-		isDraft: boolean,£
+		isDraft: boolean,
 		publishedSnapshot: PublishedSnapshot
 	}[]
 */

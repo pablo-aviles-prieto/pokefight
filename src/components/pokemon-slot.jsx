@@ -8,6 +8,8 @@ export const PokemonSlot = ({
 	isDraggable = false,
 	isDragging = false,
 	onRemove = undefined,
+	displayStats = false,
+	className = '',
 	...props
 }) => {
 	const isEditingDraftedPokemon = !isEmpty && isDrafted && isEditMode;
@@ -36,6 +38,7 @@ export const PokemonSlot = ({
 				isViewingDraftedPokemon && 'border-orange-200 bg-orange-50',
 				isEditingSavedPokemon && 'border-green-300 bg-green-50',
 				isViewingSavedPokemon && 'border-gray-200',
+				className,
 			)}
 		>
 			{/* Remove button for filled slots in edit mode */}
@@ -61,9 +64,18 @@ export const PokemonSlot = ({
 					</div>
 				)
 			) : (
-				<div className='text-center'>
+				<div className='text-center space-y-2'>
 					<img src={pokemon.sprite} alt={pokemon.name} className='mx-auto size-12 mb-1 object-contain' />
-					<div className='text-xs font-medium capitalize'>{pokemon.name}</div>
+					<p className='text-xs font-medium capitalize'>{pokemon.name}</p>
+					{displayStats && (
+						<p className='text-[11px] flex gap-0.5 items-center justify-center'>
+							{Object.entries(pokemon.stats).map(([key, val]) => (
+								<span key={key}>
+									{key.substring(0, 3).toUpperCase()}: {val}
+								</span>
+							))}
+						</p>
+					)}
 				</div>
 			)}
 		</div>
