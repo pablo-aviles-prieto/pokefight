@@ -1,5 +1,3 @@
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
 
 export const PokemonSlot = ({
@@ -7,20 +5,11 @@ export const PokemonSlot = ({
 	isEmpty = false,
 	isEditMode = false,
 	isDrafted = false,
-	onRemove,
-	id,
 	isDraggable = false,
+	isDragging = false,
+	onRemove = undefined,
+	...props
 }) => {
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-		id: id || `pokemon-${pokemon?.id || 'empty'}`,
-		disabled: !isDraggable || isEmpty || !isEditMode,
-	});
-
-	const style = {
-		transform: CSS.Transform.toString(transform),
-		transition,
-	};
-
 	const isEditingDraftedPokemon = !isEmpty && isDrafted && isEditMode;
 	const isViewingDraftedPokemon = !isEmpty && isDrafted && !isEditMode;
 	const isEditingSavedPokemon = !isEmpty && !isDrafted && isEditMode;
@@ -30,10 +19,7 @@ export const PokemonSlot = ({
 
 	return (
 		<div
-			ref={setNodeRef}
-			style={style}
-			{...attributes}
-			{...listeners}
+			{...props}
 			className={cn(
 				'aspect-square rounded-lg flex items-center justify-center relative',
 				// Base styles
@@ -68,12 +54,12 @@ export const PokemonSlot = ({
 			)}
 
 			{isEmpty ? (
-				isEditMode ? (
+				isEditMode && (
 					<div className='text-center'>
 						<div className='text-2xl mb-1'>+</div>
 						<div className='text-xs'>Empty</div>
 					</div>
-				) : null
+				)
 			) : (
 				<div className='text-center'>
 					<img src={pokemon.sprite} alt={pokemon.name} className='mx-auto size-12 mb-1 object-contain' />
