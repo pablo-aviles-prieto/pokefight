@@ -3,7 +3,7 @@ import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable';
 import { useEffect, useState } from 'react';
 import { CardFooter } from '@/features/teams/components/card/card-footer';
 import { CardHeader } from '@/features/teams/components/card/card-header';
-import { PokemonSlot } from '@/features/teams/components/card/pokemon-slot';
+import { PokemonCardSlot } from '@/features/teams/components/card/pokemon-card-slot';
 import { ReorderSection } from '@/features/teams/components/card/reorder-section';
 import { TeamStatus } from '@/features/teams/components/card/team-status';
 import { isPokemonDrafted } from '@/features/teams/lib/utils';
@@ -148,7 +148,7 @@ export const TeamCard = ({ team }) => {
 					<SortableContext items={draggableIds} strategy={rectSortingStrategy}>
 						<div className='grid grid-cols-3 gap-2'>
 							{pokemonSlots.map((slot) => (
-								<PokemonSlot
+								<PokemonCardSlot
 									key={slot.id}
 									id={slot.id}
 									pokemon={slot.pokemon}

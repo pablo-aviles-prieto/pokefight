@@ -1,10 +1,8 @@
 import { Button } from '@/components/button';
 import { SectionWrapper } from '@/components/section-wrapper';
 import { useFightStore } from '@/stores/fight-store';
-import { useTeamsStore } from '@/stores/teams-store';
 
-export const FightDashboard = () => {
-	const { editingTeamId } = useTeamsStore();
+export const FightSettingActions = () => {
 	const {
 		startFight,
 		resetFight,
@@ -13,8 +11,6 @@ export const FightDashboard = () => {
 		startSelectingTeams,
 		computed: { isSelectingTeams: isSelectingFightingTeams },
 	} = useFightStore();
-
-	if (editingTeamId) return null;
 
 	return (
 		<SectionWrapper title='Fight Dashboard' description='Select your team and start the fight'>

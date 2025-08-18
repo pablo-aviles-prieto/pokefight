@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 
 // ** Types **
-// Pokemon: { id, name, types, sprite, height, weight, stats, isAlive }
-// Stats: { hp, attack, defense, specialAttack, specialDefense, speed }
+// Pokemon: { id, name, types, sprite, stats, isAlive }
+// Stats: { hp, attack, defense, speed }
 // Team: { id, name, pokemons, nextPokemonIndex }
 
 // ** Fight Store Interface **
@@ -33,6 +33,12 @@ export const useFightStore = create((set, get) => ({
 	computed: {
 		get isSelectingTeams() {
 			return get().status === 'selecting-teams';
+		},
+		get isFighting() {
+			return get().status === 'in-progress';
+		},
+		get isFinished() {
+			return get().status === 'finished';
 		},
 	},
 
@@ -98,7 +104,7 @@ export const useFightStore = create((set, get) => ({
 		};
 	},
 
-	markPokemonAsDefeatedAndSetNextPokemon: (teamSlot) => {
+	markPokemonAsDefeated: (teamSlot) => {
 		set((state) => {
 			const teamKey = teamSlot === 'TeamA' ? 'teamA' : 'teamB';
 			const team = state[teamKey];
@@ -109,10 +115,29 @@ export const useFightStore = create((set, get) => ({
 				[teamKey]: {
 					...team,
 					pokemons: updatedPokemons,
+				},
+			};
+		});
+	},
+
+	setNextPokemon: (teamSlot) => {
+		set((state) => {
+			const teamKey = teamSlot === 'TeamA' ? 'teamA' : 'teamB';
+			const team = state[teamKey];
+			if (!team) return {};
+			return {
+				[teamKey]: {
+					...team,
 					nextPokemonIndex: team.nextPokemonIndex + 1,
 				},
 			};
 		});
+	},
+
+	markPokemonAsDefeatedAndSetNextPokemon: (teamSlot) => {
+		const { markPokemonAsDefeated, setNextPokemon } = get();
+		markPokemonAsDefeated(teamSlot);
+		setNextPokemon(teamSlot);
 	},
 
 	nextRound: (winnerPokemon, loserPokemon, winnerTeamSlot) => {
@@ -137,7 +162,13 @@ export const useFightStore = create((set, get) => ({
 			currentRound: state.currentRound + 1,
 		}));
 
-		get().markPokemonAsDefeatedAndSetNextPokemon(winnerTeamSlot === 'TeamA' ? 'TeamB' : 'TeamA');
+		const loserTeamSlot = winnerTeamSlot === 'TeamA' ? 'TeamB' : 'TeamA';
+		const loserTeam = loserTeamSlot === 'TeamA' ? teamA : teamB;
+
+		get().markPokemonAsDefeatedAndSetNextPokemon(loserTeamSlot);
+		if (loserTeam.nextPokemonIndex + 1 >= loserTeam.pokemons.length) {
+			get().setChampion(winnerTeamSlot);
+		}
 	},
 
 	setChampion: (teamSlot) => {

@@ -1,5 +1,3 @@
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import { cn } from '@/lib/utils';
 
 export const PokemonSlot = ({
@@ -7,20 +5,13 @@ export const PokemonSlot = ({
 	isEmpty = false,
 	isEditMode = false,
 	isDrafted = false,
-	onRemove,
-	id,
 	isDraggable = false,
+	isDragging = false,
+	onRemove = undefined,
+	displayStats = false,
+	className = '',
+	...props
 }) => {
-	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-		id: id || `pokemon-${pokemon?.id || 'empty'}`,
-		disabled: !isDraggable || isEmpty || !isEditMode,
-	});
-
-	const style = {
-		transform: CSS.Transform.toString(transform),
-		transition,
-	};
-
 	const isEditingDraftedPokemon = !isEmpty && isDrafted && isEditMode;
 	const isViewingDraftedPokemon = !isEmpty && isDrafted && !isEditMode;
 	const isEditingSavedPokemon = !isEmpty && !isDrafted && isEditMode;
@@ -30,10 +21,7 @@ export const PokemonSlot = ({
 
 	return (
 		<div
-			ref={setNodeRef}
-			style={style}
-			{...attributes}
-			{...listeners}
+			{...props}
 			className={cn(
 				'aspect-square rounded-lg flex items-center justify-center relative',
 				// Base styles
@@ -50,6 +38,7 @@ export const PokemonSlot = ({
 				isViewingDraftedPokemon && 'border-orange-200 bg-orange-50',
 				isEditingSavedPokemon && 'border-green-300 bg-green-50',
 				isViewingSavedPokemon && 'border-gray-200',
+				className,
 			)}
 		>
 			{/* Remove button for filled slots in edit mode */}
@@ -68,16 +57,25 @@ export const PokemonSlot = ({
 			)}
 
 			{isEmpty ? (
-				isEditMode ? (
+				isEditMode && (
 					<div className='text-center'>
 						<div className='text-2xl mb-1'>+</div>
 						<div className='text-xs'>Empty</div>
 					</div>
-				) : null
+				)
 			) : (
-				<div className='text-center'>
+				<div className='text-center space-y-2'>
 					<img src={pokemon.sprite} alt={pokemon.name} className='mx-auto size-12 mb-1 object-contain' />
-					<div className='text-xs font-medium capitalize'>{pokemon.name}</div>
+					<p className='text-xs font-medium capitalize'>{pokemon.name}</p>
+					{displayStats && (
+						<p className='text-[11px] flex gap-0.5 items-center justify-center'>
+							{Object.entries(pokemon.stats).map(([key, val]) => (
+								<span key={key}>
+									{key.substring(0, 3).toUpperCase()}: {val}
+								</span>
+							))}
+						</p>
+					)}
 				</div>
 			)}
 		</div>
