@@ -1,4 +1,4 @@
-export const PokemonLoadMore = ({ ref, hasNextPage, isFetchingNextPage }) => {
+export const LoadMoreSection = ({ ref, hasNextPage, isFetchingNextPage }) => {
 	if (!hasNextPage) return null;
 
 	return (
