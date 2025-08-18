@@ -16,7 +16,6 @@ export const PokemonBrowser = () => {
 	const { ref, inView } = useInView();
 	const { editingTeamId, getEditingTeam } = useTeamsStore();
 
-	// Search and filter state
 	const [searchPokemon, setSearchPokemon] = useState('');
 	const [selectedTypes, setSelectedTypes] = useState([]);
 
