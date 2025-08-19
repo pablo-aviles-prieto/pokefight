@@ -26,6 +26,12 @@ jobs:
         run: npm install -g pnpm && pnpm install
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps
+      - name: Build project
+        run: pnpm build
+      - name: Start Vite preview server
+        run: pnpm preview --port 4173 &
+      - name: Wait for server to be ready
+        run: npx wait-on http://localhost:4173
       - name: Run Playwright tests (Chrome only, verbose)
         run: pnpm exec playwright test --project=chromium --reporter=list
       - uses: actions/upload-artifact@v4
