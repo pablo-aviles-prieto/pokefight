@@ -29,7 +29,7 @@ export default defineConfig({
 	/* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
 	use: {
 		/* Base URL to use in actions like `await page.goto('/')`. */
-		baseURL: process.env.CI ? 'http://localhost:4173' : 'http://localhost:5173',
+		baseURL: 'http://localhost:5173',
 
 		/* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
 		trace: 'on-first-retry',
@@ -76,8 +76,8 @@ export default defineConfig({
 
 	/* Run your local dev server before starting the tests */
 	webServer: {
-		command: process.env.CI ? 'pnpm preview --port 4173 --host 0.0.0.0' : 'pnpm dev --port 5173',
-		port: process.env.CI ? 4173 : 5173,
+		command: 'pnpm dev --port 5173 --host 0.0.0.0',
+		port: 5173,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120 * 1000,
 	},
