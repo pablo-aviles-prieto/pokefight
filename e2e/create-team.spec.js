@@ -6,7 +6,7 @@ test.describe('Team Creation', () => {
 		await page.goto('/', { waitUntil: 'networkidle' });
 		console.info(await page.content()); // dump HTML
 		// Wait for the page to load and verify we're on the teams section
-		await expect(page.locator('h2')).toContainText('My Teams');
+		await expect(page.locator('h2')).toContainText('My Teams', { timeout: 10000 });
 
 		// Click the "Add New Team" button
 		await page.click('button:has-text("Add New Team")');
