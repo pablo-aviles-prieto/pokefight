@@ -11,4 +11,19 @@ export default defineConfig({
 			'@': path.resolve(__dirname, './src'),
 		},
 	},
+	build: {
+		outDir: 'dist',
+		sourcemap: true, // Helps with debugging
+		rollupOptions: {
+			output: {
+				manualChunks: undefined, // Prevents chunk splitting issues
+			},
+		},
+	},
+	preview: {
+		port: 4173,
+		host: '0.0.0.0', // Ensures server binds to all interfaces
+		strictPort: true, // Fail if port is already in use
+	},
+	base: '/',
 });

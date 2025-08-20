@@ -38,6 +38,10 @@ test.describe('Team Creation', () => {
 		// Navigate to the application
 		await page.goto('/', { waitUntil: 'networkidle' });
 
+		// Check if the script file actually loads
+		const response = await page.goto('/assets/index-BTNjXO2X.js');
+		console.info('Script response status:', response?.status());
+
 		// Set up console logging before anything else
 		page.on('console', (msg) => console.info('Browser console:', msg.text()));
 		page.on('pageerror', (err) => console.error('Browser error:', err.message));
