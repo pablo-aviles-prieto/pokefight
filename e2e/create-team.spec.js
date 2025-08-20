@@ -1,10 +1,17 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Team Creation', () => {
-	test('should create a new team successfully', async ({ page }) => {
+	test.only('should create a new team successfully', async ({ page }) => {
 		// Navigate to the application
 		await page.goto('/');
+
 		console.info('Current URL:', page.url());
+
+		page.on('console', (msg) => console.info('BROWSER:', msg.text()));
+		page.on('pageerror', (err) => console.info('BROWSER ERROR:', err));
+
+		await page.waitForTimeout(2000); // give hydration a moment
+		console.info(await page.content()); // dump HTML
 
 		// Wait for the page to load and verify we're on the teams section
 		await expect(page.locator('h2')).toContainText('My Teams');
