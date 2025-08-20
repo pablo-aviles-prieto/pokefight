@@ -7,8 +7,13 @@ test.describe('Team Creation', () => {
 
 		console.info('Current URL:', page.url());
 
-		page.on('console', (msg) => console.info('BROWSER:', msg.text()));
+		page.on('console', (msg) => console.info('BROWSER:', msg.type(), msg.text()));
 		page.on('pageerror', (err) => console.info('BROWSER ERROR:', err));
+
+		page.on('requestfailed', (r) => console.info('FAILED:', r.url(), r.failure()?.errorText));
+		page.on('response', (r) => {
+			if (r.status() >= 400) console.info('ERROR:', r.status(), r.url());
+		});
 
 		await page.waitForTimeout(2000); // give hydration a moment
 		console.info(await page.content()); // dump HTML
