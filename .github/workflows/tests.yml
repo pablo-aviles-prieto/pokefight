@@ -30,7 +30,6 @@ jobs:
         run: pnpm build
       - name: Start Vite preview server
         run: pnpm preview --port 4173 --host 0.0.0.0 &
-        # run: pnpm preview --port 4173 &
       - name: Wait for server to be ready
         run: npx wait-on http://localhost:4173
       - name: Run Playwright tests (Chrome only)
