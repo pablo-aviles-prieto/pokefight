@@ -4,7 +4,10 @@ test.describe('Team Creation', () => {
 	test.only('should create a new team successfully', async ({ page }) => {
 		// Navigate to the application
 		await page.goto('/', { waitUntil: 'networkidle' });
+
 		console.info(await page.content()); // dump HTML
+		page.on('console', (msg) => console.info(msg.text()));
+
 		// Wait for the page to load and verify we're on the teams section
 		await expect(page.locator('h2')).toContainText('My Teams', { timeout: 10000 });
 

@@ -75,9 +75,11 @@ export default defineConfig({
 	],
 
 	/* Run your local dev server before starting the tests */
-	webServer: {
-		command: process.env.CI ? 'pnpm build && pnpm preview --port 4173 --host 0.0.0.0' : 'pnpm dev --port 5173',
-		port: process.env.CI ? 4173 : 5173,
-		reuseExistingServer: !process.env.CI,
-	},
+	webServer: process.env.CI
+		? undefined
+		: {
+				command: 'pnpm dev --port 5173',
+				port: 5173,
+				reuseExistingServer: true,
+			},
 });
