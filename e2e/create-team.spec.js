@@ -48,17 +48,6 @@ test.describe('Team Creation', () => {
 
 		console.info('Initial HTML:', await page.content());
 
-		// Wait for React to actually render content in the root div
-		await page.waitForFunction(
-			() => {
-				const root = document.getElementById('root');
-				return root && root.children.length > 0 && root.textContent.trim().length > 0;
-			},
-			{ timeout: 30000 },
-		);
-
-		console.info('After React render:', await page.content());
-
 		// Wait for the specific "My Teams" heading to appear
 		await page.waitForSelector('h2:has-text("My Teams")', { timeout: 10000 });
 
