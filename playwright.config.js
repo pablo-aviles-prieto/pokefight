@@ -79,5 +79,10 @@ export default defineConfig({
 		command: process.env.CI ? 'pnpm build && pnpm preview --port 4173 --host 0.0.0.0' : 'pnpm dev --port 5173',
 		port: process.env.CI ? 4173 : 5173,
 		reuseExistingServer: !process.env.CI,
+		timeout: 120000,
+		// Add these to fix MIME type issues
+		env: {
+			NODE_ENV: 'production',
+		},
 	},
 });
