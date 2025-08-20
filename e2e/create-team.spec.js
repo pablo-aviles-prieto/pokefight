@@ -4,6 +4,7 @@ test.describe('Team Creation', () => {
 	test('should create a new team successfully', async ({ page }) => {
 		// Navigate to the application
 		await page.goto('/');
+		console.info('Current URL:', page.url());
 
 		// Wait for the page to load and verify we're on the teams section
 		await expect(page.locator('h2')).toContainText('My Teams');
