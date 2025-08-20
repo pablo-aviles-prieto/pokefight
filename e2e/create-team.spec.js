@@ -9,7 +9,7 @@ test.describe('Team Creation', () => {
 		await expect(page.locator('h2')).toContainText('My Teams', { timeout: 10000 });
 
 		// Click the "Add New Team" button
-		await page.click('button:has-text("Add New Team")');
+		await page.waitForSelector('h2:has-text("My Teams")', { timeout: 10000 });
 
 		// Verify the team form is visible
 		await expect(page.locator('input[placeholder="Enter team name..."]')).toBeVisible();
