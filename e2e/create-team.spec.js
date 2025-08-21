@@ -34,7 +34,43 @@ test.describe('Team Creation', () => {
 	// 	await expect(page.locator(`text=${teamName}`)).toBeVisible();
 	// });
 
-	test.only('should create a new team successfully', async ({ page }) => {
+	test.only('debug mime type and execution', async ({ page }) => {
+		// Set up logging BEFORE navigation
+		page.on('console', (msg) => {
+			console.info(`Browser console [${msg.type()}]:`, msg.text());
+		});
+
+		page.on('pageerror', (err) => {
+			console.error('Browser error:', err.message);
+		});
+
+		await page.goto('/', { waitUntil: 'networkidle' });
+
+		// Check if we're getting the JS file correctly
+		const jsResponse = await page.goto('/assets/index-BTNjXO2X.js');
+		const contentType = jsResponse?.headers()['content-type'];
+		console.info('JavaScript Content-Type:', contentType);
+
+		// Go back to main page
+		await page.goto('/', { waitUntil: 'networkidle' });
+
+		// Wait a bit for any console messages
+		await page.waitForTimeout(3000);
+
+		// Check what's in the root div
+		const rootContent = await page.evaluate(() => {
+			const root = document.getElementById('root');
+			return {
+				innerHTML: root?.innerHTML || 'NO ROOT',
+				hasChildren: root?.children.length || 0,
+				textContent: root?.textContent?.slice(0, 100) || 'NO TEXT',
+			};
+		});
+
+		console.info('Root div state:', rootContent);
+	});
+
+	test('should create a new team successfully', async ({ page }) => {
 		// Navigate to the application
 		await page.goto('/', { waitUntil: 'networkidle' });
 
