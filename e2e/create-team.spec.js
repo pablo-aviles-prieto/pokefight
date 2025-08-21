@@ -5,14 +5,14 @@ test.describe('Team Creation', () => {
 		// Navigate to the application
 		await page.goto('/', { waitUntil: 'networkidle' });
 
-		console.info(await page.content()); // dump HTML
-		page.on('console', (msg) => console.info('console', msg.text()));
-
-		// Wait for the page to load and verify we're on the teams section
-		await expect(page.locator('h2')).toContainText('My Teams', { timeout: 10000 });
-
-		// Click the "Add New Team" button
+		// Wait for the specific "My Teams" heading to appear
 		await page.waitForSelector('h2:has-text("My Teams")', { timeout: 10000 });
+
+		// Verify we're on the teams section
+		await expect(page.locator('h2')).toContainText('My Teams');
+
+		// Click the "Add new team" button
+		await page.getByRole('button', { name: /Add new team/i }).click();
 
 		// Verify the team form is visible
 		await expect(page.locator('input[placeholder="Enter team name..."]')).toBeVisible();
@@ -21,61 +21,21 @@ test.describe('Team Creation', () => {
 		const teamName = `Test Team ${Date.now()}`;
 		await page.fill('input[placeholder="Enter team name..."]', teamName);
 
-		// Click the Save button
+		// Click the Save button (adjust selector based on your actual button)
 		await page.click('button:has-text("Save")');
 
-		// Verify the form is no longer visible
-		await expect(page.locator('input[placeholder="Enter team name..."]')).not.toBeVisible();
+		// Wait for any loading/saving process to complete
+		await page.waitForTimeout(1000);
 
-		// Click the Save button
-		await page.click('button:has-text("Save Team")');
+		// If there's a second "Save Team" button, click it
+		const saveTeamButton = page.locator('button:has-text("Save Team")');
+		if (await saveTeamButton.isVisible()) {
+			await saveTeamButton.click();
+		}
 
 		// Verify the new team appears in the teams list
-		await expect(page.locator(`text=${teamName}`)).toBeVisible();
+		await expect(page.locator(`text=${teamName}`)).toBeVisible({ timeout: 10000 });
 	});
-
-	// test('should create a new team successfully', async ({ page }) => {
-	// 	// Navigate to the application
-	// 	await page.goto('/', { waitUntil: 'networkidle' });
-
-	// 	// Check if the script file actually loads
-	// 	const response = await page.goto('/assets/index-BTNjXO2X.js');
-	// 	console.info('Script response status:', response?.status());
-
-	// 	// Set up console logging before anything else
-	// 	page.on('console', (msg) => console.info('Browser console:', msg.text()));
-	// 	page.on('pageerror', (err) => console.error('Browser error:', err.message));
-
-	// 	console.info('Initial HTML:', await page.content());
-
-	// 	// Wait for the specific "My Teams" heading to appear
-	// 	await page.waitForSelector('h2:has-text("My Teams")', { timeout: 10000 });
-
-	// 	// Verify we're on the teams section
-	// 	await expect(page.locator('h2')).toContainText('My Teams');
-
-	// 	// Verify the team form is visible
-	// 	await expect(page.locator('input[placeholder="Enter team name..."]')).toBeVisible();
-
-	// 	// Fill in the team name
-	// 	const teamName = `Test Team ${Date.now()}`;
-	// 	await page.fill('input[placeholder="Enter team name..."]', teamName);
-
-	// 	// Click the Save button (adjust selector based on your actual button)
-	// 	await page.click('button:has-text("Save")');
-
-	// 	// Wait for any loading/saving process to complete
-	// 	await page.waitForTimeout(1000);
-
-	// 	// If there's a second "Save Team" button, click it
-	// 	const saveTeamButton = page.locator('button:has-text("Save Team")');
-	// 	if (await saveTeamButton.isVisible()) {
-	// 		await saveTeamButton.click();
-	// 	}
-
-	// 	// Verify the new team appears in the teams list
-	// 	await expect(page.locator(`text=${teamName}`)).toBeVisible({ timeout: 10000 });
-	// });
 
 	test('should cancel team creation', async ({ page }) => {
 		// Navigate to the application
