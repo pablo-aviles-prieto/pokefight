@@ -24,9 +24,6 @@ test.describe('Team Creation', () => {
 		// Click the Save button (adjust selector based on your actual button)
 		await page.click('button:has-text("Save")');
 
-		// Wait for any loading/saving process to complete
-		await page.waitForTimeout(1000);
-
 		// If there's a second "Save Team" button, click it
 		const saveTeamButton = page.locator('button:has-text("Save Team")');
 		if (await saveTeamButton.isVisible()) {

@@ -17,10 +17,9 @@ export default defineConfig({
 	/* Run tests in files in parallel */
 	fullyParallel: true,
 	/* Fail the build on CI if you accidentally left test.only in the source code. */
-	forbidOnly: false,
-	// forbidOnly: !!process.env.CI,
+	forbidOnly: !!process.env.CI,
 	/* Retry */
-	retries: 0,
+	retries: process.env.CI ? 2 : 0,
 	// retries: process.env.CI ? 2 : 0,
 	/* Opt out of parallel tests on CI. */
 	workers: process.env.CI ? 1 : undefined,
@@ -76,13 +75,12 @@ export default defineConfig({
 
 	/* Run your local dev server before starting the tests */
 	webServer: {
-		command: process.env.CI ? 'pnpm build && pnpm preview --port 4175 --host 0.0.0.0' : 'pnpm dev --port 5173',
-		port: process.env.CI ? 4175 : 5173,
+		command: process.env.CI ? 'pnpm build && pnpm preview' : 'pnpm dev',
+		port: process.env.CI ? 4173 : 5173,
 		reuseExistingServer: !process.env.CI,
-		timeout: 120000,
-		// Add these to fix MIME type issues
-		env: {
-			NODE_ENV: 'production',
-		},
+		// timeout: 120000,
+		// env: {
+		// 	NODE_ENV: 'production',
+		// },
 	},
 });
