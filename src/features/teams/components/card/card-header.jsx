@@ -56,7 +56,15 @@ export const CardHeader = ({
 				<button type='button' onClick={handleStartEditing} className='cursor-pointer p-1' title='Edit team'>
 					✏️
 				</button>
-				<button type='button' onClick={() => deleteTeam(team.id)} className='cursor-pointer' title='Delete team'>
+				<button
+					type='button'
+					onClick={() => {
+						deleteTeam(team.id);
+						if (isCurrentlyEditing) handleCancelEditing();
+					}}
+					className='cursor-pointer'
+					title='Delete team'
+				>
 					🗑️
 				</button>
 			</div>
