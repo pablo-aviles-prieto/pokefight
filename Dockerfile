@@ -21,8 +21,15 @@ RUN pnpm build
 FROM base
 WORKDIR /app
 COPY package.json pnpm-lock.yaml ./
+
 # Installing all deps (including dev) so vite exists
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+# Copy the built dist folder
 COPY --from=build /app/dist ./dist
+
+# Copy Vite config so preview picks it up and allows the host
+COPY vite.config.js ./
+
 EXPOSE 4173
 CMD ["pnpm", "preview"]
