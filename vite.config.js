@@ -14,7 +14,7 @@ export default defineConfig({
 	base: '/',
 	preview: {
 		host: true,
-		allowedHosts: ['pokefight.pabloaviles.dev', 'www.pokefight.pabloaviles.dev'],
+		allowedHosts: '.pabloaviles.dev',
 		port: 4173,
 	},
 });
