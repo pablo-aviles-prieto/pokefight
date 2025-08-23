@@ -1,7 +1,10 @@
 import { useFightStore } from '@/stores/fight-store';
 
 export const FightRound = () => {
-	const { teamA, teamB, currentRound } = useFightStore();
+	const { teamA, teamB, currentRound, getCurrentFighters } = useFightStore();
+	const { pokemonA: fightingPokemonA, pokemonB: fightingPokemonB } = getCurrentFighters();
+
+	if (!fightingPokemonA || !fightingPokemonB) return null;
 
 	return (
 		<div className='text-sm text-gray-700'>
