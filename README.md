@@ -1,131 +1,143 @@
 # PokeFight 🥊
 
-Una aplicación web para crear equipos de Pokémon y simular batallas entre ellos.
+A web application for creating Pokémon teams and simulating battles between them.
 
-## 📋 Instrucciones de Instalación y Ejecución
+## 🌐 Live Demo
 
-### Prerrequisitos
-- Node.js (versión 18 o superior)
-- pnpm (recomendado) o npm
+**Try the app live:** [https://www.pokefight.pabloaviles.dev/](https://www.pokefight.pabloaviles.dev/)
 
-### Instalación
+## 📋 Installation and Setup Instructions
 
-1. **Clonar el repositorio**
+### Prerequisites
+- Node.js (version 18 or higher)
+- pnpm (recommended) or npm
+
+### Installation
+
+1. **Clone the repository**
    ```bash
-   git clone <url-del-repositorio>
+   git clone <repository-url>
    cd pokefight
    ```
 
-2. **Instalar dependencias**
+2. **Install dependencies**
    ```bash
    pnpm install
-   # o
+   # or
    npm install
    ```
 
-3. **Ejecutar en modo desarrollo**
+3. **Run in development mode**
    ```bash
    pnpm dev
-   # o
+   # or
    npm run dev
    ```
 
-4. **Abrir en el navegador**
-   La aplicación estará disponible en `http://localhost:5173`
+4. **Open in browser**
+   The application will be available at `http://localhost:5173`
 
-### Scripts Disponibles
+### Available Scripts
 
-- `pnpm dev` - Ejecutar en modo desarrollo
-- `pnpm build` - Construir para producción
-- `pnpm preview` - Vista previa de la build de producción
-- `pnpm lint` - Verificar código con Biome
-- `pnpm lint:fix` - Corregir problemas de linting automáticamente
-- `pnpm test:unit` - Ejecutar tests unitarios
-- `pnpm test:e2e` - Ejecutar tests end-to-end con Playwright
+- `pnpm dev` - Run in development mode
+- `pnpm build` - Build for production
+- `pnpm preview` - Preview production build
+- `pnpm lint` - Check code with Biome
+- `pnpm lint:fix` - Automatically fix linting issues
+- `pnpm test:unit` - Run unit tests
+- `pnpm test:e2e` - Run end-to-end tests with Playwright
 
-## 🔧 Versiones Usadas
+## 🔧 Used Versions
 
-### Tecnologías Principales
-- **Node.js**: 18+ (recomendado)
+### Core Technologies
+- **Node.js**: 18+ (recommended)
 - **React**: 19.1.1
 - **Vite**: 7.1.0
 - **Tailwind CSS**: 4.1.11
 
-### Dependencias Clave
-- **React Query** (@tanstack/react-query): 5.84.1 - Para gestión de estado del servidor
-- **Zustand**: 5.0.7 - Para gestión de estado local
-- **DND Kit**: 6.3.1 - Para funcionalidad drag & drop
-- **UUID**: 11.1.0 - Para generación de IDs únicos
+### Key Dependencies
+- **React Query** (@tanstack/react-query): 5.84.1 - For server state management
+- **Zustand**: 5.0.7 - For local state management
+- **DND Kit**: 6.3.1 - For drag & drop functionality
+- **UUID**: 11.1.0 - For unique ID generation
 
-### Herramientas de Desarrollo
-- **Biome**: 2.2.0 - Linter y formateador
-- **Jest**: 30.0.5 - Testing unitario
-- **Playwright**: 1.54.2 - Testing end-to-end
-- **SWC**: Plugin de React para Vite
+### Development Tools
+- **Biome**: 2.2.0 - Linter and formatter
+- **Jest**: 30.0.5 - Unit testing
+- **Playwright**: 1.54.2 - End-to-end testing
+- **SWC**: React plugin for Vite
 
-## 🏗️ Estructura de Carpetas y Arquitectura
+## 🏗️ Folder Structure and Architecture
 
-### Estructura Principal
+### Main Structure
 ```
 src/
-├── components/          # Componentes reutilizables
-├── features/           # Funcionalidades organizadas por dominio
-├── engine/             # Lógica de negocio (motor de batalla)
-├── hooks/              # Custom hooks de React
-├── lib/                # Utilidades y helpers
-├── services/           # Servicios para APIs externas
-├── stores/             # Stores de Zustand
-└── providers.jsx       # Proveedores de contexto
+├── components/         # Reusable components
+├── features/           # Domain-organized features
+├── engine/             # Business logic (battle engine)
+├── hooks/              # Custom React hooks
+├── lib/                # Utilities and helpers
+├── services/           # External API services
+├── stores/             # Zustand stores
+└── providers.jsx       # Context providers
 ```
 
-### Arquitectura por Features
+### Feature-based Architecture
 
 #### 🎯 Features/Teams
-- **Componentes**: Gestión de equipos de Pokémon
-- **Funcionalidades**: Crear, editar, reordenar equipos
-- **Stores**: `teams-store.js` - Estado de equipos
+- **Components**: Pokémon team management
+- **Features**: Create, edit, reorder teams
+- **Stores**: `teams-store.js` - Team state
 
 #### 🎯 Features/Pokemons
-- **Componentes**: Navegador de Pokémon
-- **Funcionalidades**: Búsqueda, filtrado, paginación
-- **Servicios**: `pokemon-repository.js` - API de Pokémon
+- **Components**: Pokémon browser
+- **Features**: Search, filtering, pagination
+- **Services**: `pokemon-repository.js` - Pokémon API
 
 #### 🎯 Features/Fight
-- **Componentes**: Simulador de batallas
-- **Funcionalidades**: Configuración de batalla, logs, controles
-- **Engine**: `fight-engine.js` - Lógica de combate
-- **Stores**: `fight-store.js` - Estado de batalla
+- **Components**: Battle simulator
+- **Features**: Battle configuration, logs, controls
+- **Engine**: `fight-engine.js` - Combat logic
+- **Stores**: `fight-store.js` - Battle state
 
-### Patrones de Arquitectura
+### Architectural Patterns
 
-1. **Feature-based Architecture**: Cada funcionalidad está organizada en su propia carpeta
-2. **Component Composition**: Componentes modulares y reutilizables
+1. **Feature-based Architecture**: Each functionality is organized in its own folder
+2. **Component Composition**: Modular and reusable components
 3. **State Management**: 
-   - Zustand para estado global
-   - React Query para estado del servidor
-4. **Custom Hooks**: Lógica reutilizable encapsulada en hooks
-5. **Service Layer**: Separación de lógica de negocio y APIs
+   - Zustand for global state
+   - React Query for server state
+4. **Custom Hooks**: Reusable logic encapsulated in hooks
+5. **Service Layer**: Separation of business logic and APIs
 
-### Tecnologías y Librerías
+### Technologies and Libraries
 
-- **Frontend**: React 19 con JSX
-- **Styling**: Tailwind CSS con utilidades personalizadas
+- **Frontend**: React 19 with JSX
+- **Styling**: Tailwind CSS with custom utilities
 - **State Management**: Zustand + React Query
-- **Build Tool**: Vite con SWC
+- **Build Tool**: Vite with SWC
 - **Testing**: Jest + Playwright
-- **Code Quality**: Biome para linting y formateo
-- **Drag & Drop**: DND Kit para reordenamiento de equipos
+- **Code Quality**: Biome for linting and formatting
+- **Drag & Drop**: DND Kit for team reordering
 
-## 🚀 Despliegue
+## 🚀 Deployment
 
-La aplicación está configurada para despliegue con Docker:
+The application is configured for Docker deployment:
 
 ```bash
-# Construir imagen
+# Build image
 docker build -t pokefight .
 
-# Ejecutar contenedor
+# Run container
 docker run -p 4173:4173 pokefight
 ```
 
-La aplicación estará disponible en `http://localhost:4173`
+The application will be available at `http://localhost:4173`
+
+## 📱 Features
+
+- **Team Builder**: Create and manage Pokémon teams with drag & drop
+- **Pokémon Browser**: Search and filter through the complete Pokédex
+- **Battle Simulator**: Configure and run battles between teams
+- **Real-time Logs**: Watch battle progress with detailed combat logs
+- **Responsive Design**: Works seamlessly on desktop and mobile devices
