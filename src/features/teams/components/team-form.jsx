@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/components/button';
 
 export const TeamForm = ({ onAdd, onCancel }) => {
+	const teamNameId = useId();
 	const [teamName, setTeamName] = useState('');
 
 	const handleSubmit = () => {
@@ -26,8 +27,9 @@ export const TeamForm = ({ onAdd, onCancel }) => {
 
 	return (
 		<div className='mb-6 p-4 bg-gray-50 rounded-lg'>
-			<div className='flex gap-2'>
+			<div className='flex gap-2 flex-wrap'>
 				<input
+					id={teamNameId}
 					type='text'
 					value={teamName}
 					onChange={(e) => setTeamName(e.target.value)}

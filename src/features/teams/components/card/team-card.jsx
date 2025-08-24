@@ -128,7 +128,7 @@ export const TeamCard = ({ team }) => {
 				isSelectingFightingTeams && !isTeamSelectableToFight && 'cursor-not-allowed border-red-400 pointer-events-none',
 			)}
 		>
-			<div className='space-y-3'>
+			<div className='space-y-3 overflow-hidden'>
 				<CardHeader
 					isCurrentlyEditing={isCurrentlyEditing}
 					editingName={editingName}

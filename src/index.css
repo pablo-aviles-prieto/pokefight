@@ -1,13 +1,26 @@
 @import "tailwindcss";
 
-* {
-	scrollbar-width: thin;
-}
+@layer utilities {
+	* {
+		scrollbar-width: thin;
+	}
 
-::-webkit-scrollbar {
-	width: 8px;
-}
+	::-webkit-scrollbar {
+		width: 8px;
+	}
 
-::-webkit-scrollbar-thumb {
-	background-color: #888;
+	::-webkit-scrollbar-thumb {
+		background-color: #888;
+	}
+
+	.no-scrollbar::-webkit-scrollbar {
+		/* Webkit browsers (Chrome, Safari, etc.) */
+		display: none;
+	}
+	.no-scrollbar {
+		/* IE and Edge */
+		-ms-overflow-style: none;
+		/* Firefox */
+		scrollbar-width: none;
+	}
 }
