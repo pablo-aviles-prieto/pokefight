@@ -14,15 +14,15 @@ export const SettingsActions = () => {
 	return (
 		<div className='flex items-center gap-8'>
 			{isSelectingFightingTeams ? (
-				<Button variant='red' onClick={resetFight}>
+				<Button variant='red' onClick={resetFight} className='truncate'>
 					Cancel Team Selection
 				</Button>
 			) : (
-				<Button variant='amber' disabled={teamA && teamB} onClick={startSelectingTeams}>
+				<Button className='truncate' variant='amber' disabled={teamA && teamB} onClick={startSelectingTeams}>
 					Select Teams
 				</Button>
 			)}
-			<Button variant='blue' disabled={!teamA || !teamB} onClick={startFight}>
+			<Button className='truncate' variant='blue' disabled={!teamA || !teamB} onClick={startFight}>
 				Start Fight
 			</Button>
 		</div>
