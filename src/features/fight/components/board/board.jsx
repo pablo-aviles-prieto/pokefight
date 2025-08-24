@@ -51,6 +51,7 @@ export const FightBoard = () => {
 			onClose={resetFight}
 			title='Fight Board'
 			closeMessage='Are you sure you want to leave the fight? You will lose all your progress.'
+			className='overflow-y-auto max-h-[90vh]'
 		>
 			<section className='space-y-4'>
 				<FightWinner />

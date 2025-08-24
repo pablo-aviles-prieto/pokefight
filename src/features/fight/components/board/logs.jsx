@@ -7,7 +7,7 @@ export const FightLogs = () => {
 	return (
 		<div className='space-y-4'>
 			<h3 className='text-lg font-bold'>Battle log:</h3>
-			<div className='space-y-0.5 max-h-[150px] overflow-y-auto'>
+			<div className='space-y-0.5 h-[150px] overflow-y-auto'>
 				{rounds.map((round) => (
 					<div key={round?.round} className='text-xs text-gray-600 grid grid-cols-9 gap-1'>
 						<p>

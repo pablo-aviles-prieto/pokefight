@@ -4,8 +4,8 @@ import { useFightStore } from '@/stores/fight-store';
 export const Adjustments = () => {
 	return (
 		<div className='space-y-4'>
-			<RoundTimeInput />
 			<FightModeToggle />
+			<RoundTimeInput />
 		</div>
 	);
 };
@@ -20,9 +20,13 @@ function RoundTimeInput() {
 		setSettings({ timeBetweenRounds: timeBetweenRounds * 1000 });
 	};
 
+	if (settings.mode === 'manual') return null;
+
 	return (
-		<div className='flex flex-col gap-0.5'>
-			<label htmlFor={timeBetweenRoundsId}>Time between rounds (in seconds) (min: 1, max: 10)</label>
+		<div className='flex flex-col gap-1'>
+			<label className='font-medium' htmlFor={timeBetweenRoundsId}>
+				Time between rounds (in seconds) (min: 1, max: 10)
+			</label>
 			<div className='relative w-[125px]'>
 				<input
 					id={timeBetweenRoundsId}
@@ -50,8 +54,8 @@ function FightModeToggle() {
 	};
 
 	return (
-		<div className='flex flex-col gap-0.5'>
-			<span>Fight Mode</span>
+		<div className='flex flex-col gap-1'>
+			<span className='font-medium'>Fight Mode</span>
 			<label htmlFor={modeId} className='inline-flex items-center cursor-pointer'>
 				<input
 					id={modeId}

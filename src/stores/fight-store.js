@@ -37,7 +37,7 @@ export const useFightStore = create((set, get) => ({
 	champion: null,
 	settings: {
 		mode: 'automatic',
-		timeBetweenRounds: 2000,
+		timeBetweenRounds: 1000,
 	},
 
 	computed: {
