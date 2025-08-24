@@ -21,6 +21,12 @@ import { create } from 'zustand';
 // CurrentRound: integer
 // Status: 'idle' | 'in-progress' | 'finished' | 'selecting-teams'
 // Champion: {id: uuidv4, name: string, slot: 'TeamA' | 'TeamB'} | null
+/*
+	Settings: {
+		mode: 'automatic' | 'manual',
+		timeBetweenRounds: number, // milliseconds
+	}
+*/
 
 export const useFightStore = create((set, get) => ({
 	teamA: null,
@@ -29,6 +35,10 @@ export const useFightStore = create((set, get) => ({
 	currentRound: 0,
 	status: 'idle',
 	champion: null,
+	settings: {
+		mode: 'automatic',
+		timeBetweenRounds: 1000,
+	},
 
 	computed: {
 		get isSelectingTeams() {
@@ -40,6 +50,10 @@ export const useFightStore = create((set, get) => ({
 		get isFinished() {
 			return get().status === 'finished';
 		},
+	},
+
+	setSettings: (partialSettings) => {
+		set({ settings: { ...get().settings, ...partialSettings } });
 	},
 
 	addTeam: (team) => {

@@ -10,6 +10,7 @@ export const Modal = ({
 	closeMessage = 'Are you sure you want to close this modal?',
 	closeConfirmation = true,
 	title = 'Modal',
+	className,
 }) => {
 	const handleClose = useCallback(() => {
 		const shouldClose = closeConfirmation ? window.confirm(closeMessage) : true;
@@ -41,7 +42,7 @@ export const Modal = ({
 	return (
 		<div className='fixed inset-0 z-40 flex items-center justify-center'>
 			<ModalBackdrop handleClose={handleClose} />
-			<ModalCard>
+			<ModalCard className={className}>
 				<ModalHeader title={title} handleClose={handleClose} />
 				<section className='p-6'>{children}</section>
 			</ModalCard>

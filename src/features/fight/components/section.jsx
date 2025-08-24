@@ -1,5 +1,5 @@
 import { FightBoard } from '@/features/fight/components/board/board';
-import { FightSettingActions } from '@/features/fight/components/setting-actions';
+import { Settings } from '@/features/fight/components/settings/settings';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const FightSection = () => {
@@ -12,7 +12,7 @@ export const FightSection = () => {
 
 	return (
 		<>
-			<FightSettingActions />
+			<Settings />
 			<FightBoard />
 		</>
 	);

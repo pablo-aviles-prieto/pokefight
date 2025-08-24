@@ -27,9 +27,9 @@ function Team({ team, teamSlot }) {
 							pokemon={pokemon}
 							displayStats
 							className={cn(
-								'border-2',
-								pokemon.isAlive ? 'border-green-500' : 'border-red-500',
-								nextPokemon && 'border-purple-500',
+								'border-2 transition-all duration-300',
+								pokemon.isAlive ? 'border-green-500' : 'border-red-500 opacity-50',
+								nextPokemon && 'border-purple-500 scale-[1.05]',
 							)}
 						/>
 					);
