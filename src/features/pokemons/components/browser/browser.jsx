@@ -1,4 +1,3 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
 import { SectionWrapper } from '@/components/section-wrapper';
@@ -9,7 +8,7 @@ import { PokemonSearchFilter } from '@/features/pokemons/components/browser/sear
 import { PokemonSkeletonList } from '@/features/pokemons/components/browser/skeleton';
 import { PokemonError } from '@/features/pokemons/components/error';
 import { LoadMoreSection } from '@/features/pokemons/components/load-more-section';
-import PokemonRepository from '@/services/pokemon-repository';
+import { useGetPokemons } from '@/hooks/use-get-pokemons';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const PokemonBrowser = () => {
@@ -19,16 +18,18 @@ export const PokemonBrowser = () => {
 	const [searchPokemon, setSearchPokemon] = useState('');
 	const [selectedTypes, setSelectedTypes] = useState([]);
 
-	const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } = useInfiniteQuery(
-		PokemonRepository.getPokemonsQueryOptions({ limit: 20, searchWord: searchPokemon, types: selectedTypes }),
-	);
+	const { fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error, pokemonDetails } = useGetPokemons({
+		limit: 20,
+		searchWord: searchPokemon,
+		types: selectedTypes,
+	});
 
 	useEffect(() => {
 		if (inView) {
 			fetchNextPage();
 		}
 	}, [fetchNextPage, inView]);
-
+	// PokemonRepository.getPokemonsQueryOptions({ limit: 20, searchWord: searchPokemon, types: selectedTypes }),
 	const isTeamFull = () => {
 		if (!editingTeamId) return false;
 		const editingTeam = getEditingTeam();
@@ -45,7 +46,7 @@ export const PokemonBrowser = () => {
 		);
 	}
 
-	const allPokemons = data?.pages.flatMap((page) => page.pokemons) || [];
+	const allPokemons = pokemonDetails || [];
 
 	return (
 		<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>

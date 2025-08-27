@@ -42,23 +42,22 @@ class PokemonRepository {
 		return response.json();
 	}
 
-	async fetchPokemonByType(type) {
+	async fetchPokemonsByType(type) {
 		const res = await fetch(`${this.endpoint}/type/${type}`);
 		if (!res.ok) throw new Error('Failed to fetch Pokémon by type');
 
 		const data = await res.json();
-
-		return Promise.all(data.pokemon.map(({ pokemon }) => this.fetchPokemonDetails(pokemon.url)));
+		return data.pokemon.map(({ pokemon }) => pokemon);
 	}
 
 	async getPokemonsByTypes(types) {
 		if (types.length === 0) return [];
 
-		const resultsPerType = await Promise.all(types.map((type) => this.fetchPokemonByType(type)));
+		const resultsPerType = await Promise.all(types.map((type) => this.fetchPokemonsByType(type)));
 
 		const [firstList, ...restLists] = resultsPerType;
 		const intersection = firstList.filter((pokemonCandidate) =>
-			restLists.every((list) => list.some((pokemon) => pokemon.id === pokemonCandidate.id)),
+			restLists.every((list) => list.some((pokemon) => pokemon.url === pokemonCandidate.url)),
 		);
 
 		return intersection;
@@ -72,32 +71,25 @@ class PokemonRepository {
 		return data.results.map((type) => type.name);
 	}
 
-	async getPokemonByName(name) {
-		try {
-			const pokemon = await this.fetchPokemonDetails(`${this.endpoint}/pokemon/${name}`);
+	async getPokemonsByName(name) {
+		const { count: totalPokemonNumber } = await this.fetchPokemonList(1, 0);
+		const { results: pokemons } = await this.fetchPokemonList(totalPokemonNumber, 0);
 
-			return {
-				pokemons: [pokemon],
-				nextPage: undefined,
-				hasNextPage: false,
-			};
-		} catch {
-			console.error('No pokemon found for:', name);
-			return {
-				pokemons: [],
-				nextPage: undefined,
-				hasNextPage: false,
-			};
-		}
+		const filteredPokemons = pokemons.filter((pokemon) => pokemon.name.toLowerCase().includes(name.toLowerCase()));
+
+		return {
+			pokemons: filteredPokemons,
+			nextPage: undefined,
+			hasNextPage: false,
+		};
 	}
 
 	async getPokemonsList({ pageParam = 0, limit = 20 } = {}) {
 		const offset = pageParam * limit;
 		const list = await this.fetchPokemonList(limit, offset);
-		const pokemonDetails = await Promise.all(list.results.map((pokemon) => this.fetchPokemonDetails(pokemon.url)));
 
 		return {
-			pokemons: pokemonDetails,
+			pokemons: list.results,
 			nextPage: list.next ? pageParam + 1 : undefined,
 			hasNextPage: !!list.next,
 		};
@@ -117,7 +109,7 @@ class PokemonRepository {
 				};
 			} else {
 				return {
-					pokemons: pokemons,
+					pokemons,
 					nextPage: undefined,
 					hasNextPage: false,
 				};
@@ -126,7 +118,7 @@ class PokemonRepository {
 
 		// SearchWord case
 		if (searchWord) {
-			return this.getPokemonByName(searchWord);
+			return this.getPokemonsByName(searchWord);
 		}
 
 		// Default case
@@ -139,19 +131,22 @@ class PokemonRepository {
 			queryFn: ({ pageParam = 0 }) => this.getPokemons({ pageParam, limit, searchWord, types }),
 			getNextPageParam: ({ hasNextPage, nextPage }) => (hasNextPage ? nextPage : undefined),
 			initialPageParam: 0,
-			retry: () => {
-				// If this is the "search by name" case, don't retry
-				if (searchWord && types.length === 0) return false;
-				return true;
-			},
 		});
 	}
 
 	getPokemonTypesQueryOptions() {
 		return queryOptions({
-			queryKey: ['pokemonTypes'],
+			queryKey: ['pokemon-types'],
 			queryFn: () => this.fetchAllPokemonTypes(),
 			staleTime: Infinity,
+		});
+	}
+
+	getPokemonDetailsQueryOptions(pokemonUrl) {
+		return queryOptions({
+			queryKey: ['pokemon-details', pokemonUrl],
+			queryFn: () => this.fetchPokemonDetails(pokemonUrl),
+			enabled: !!pokemonUrl,
 		});
 	}
 }
