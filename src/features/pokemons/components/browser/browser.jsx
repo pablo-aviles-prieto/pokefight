@@ -8,7 +8,7 @@ import { PokemonSearchFilter } from '@/features/pokemons/components/browser/sear
 import { PokemonSkeletonList } from '@/features/pokemons/components/browser/skeleton';
 import { PokemonError } from '@/features/pokemons/components/error';
 import { LoadMoreSection } from '@/features/pokemons/components/load-more-section';
-import { useGetPokemons } from '@/hooks/use-get-pokemons';
+import { useGetPokemons } from '@/hooks/pokemons/use-get-pokemons';
 import { useTeamsStore } from '@/stores/teams-store';
 
 export const PokemonBrowser = () => {
@@ -18,18 +18,20 @@ export const PokemonBrowser = () => {
 	const [searchPokemon, setSearchPokemon] = useState('');
 	const [selectedTypes, setSelectedTypes] = useState([]);
 
-	const { fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error, pokemonDetails } = useGetPokemons({
-		limit: 20,
-		searchWord: searchPokemon,
-		types: selectedTypes,
-	});
+	const { pokemonsDetails, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError, error } = useGetPokemons(
+		{
+			limit: 20,
+			searchWord: searchPokemon,
+			types: selectedTypes,
+		},
+	);
 
 	useEffect(() => {
 		if (inView) {
 			fetchNextPage();
 		}
 	}, [fetchNextPage, inView]);
-	// PokemonRepository.getPokemonsQueryOptions({ limit: 20, searchWord: searchPokemon, types: selectedTypes }),
+
 	const isTeamFull = () => {
 		if (!editingTeamId) return false;
 		const editingTeam = getEditingTeam();
@@ -46,7 +48,7 @@ export const PokemonBrowser = () => {
 		);
 	}
 
-	const allPokemons = pokemonDetails || [];
+	const allPokemons = pokemonsDetails || [];
 
 	return (
 		<SectionWrapper title='Pokémon' description='Browse and select Pokémon for your teams'>

@@ -50,38 +50,12 @@ class PokemonRepository {
 		return data.pokemon.map(({ pokemon }) => pokemon);
 	}
 
-	async getPokemonsByTypes(types) {
-		if (types.length === 0) return [];
-
-		const resultsPerType = await Promise.all(types.map((type) => this.fetchPokemonsByType(type)));
-
-		const [firstList, ...restLists] = resultsPerType;
-		const intersection = firstList.filter((pokemonCandidate) =>
-			restLists.every((list) => list.some((pokemon) => pokemon.url === pokemonCandidate.url)),
-		);
-
-		return intersection;
-	}
-
 	async fetchAllPokemonTypes() {
 		const res = await fetch(`${this.endpoint}/type`);
 		if (!res.ok) throw new Error('Failed to fetch Pokémon types');
 
 		const data = await res.json();
 		return data.results.map((type) => type.name);
-	}
-
-	async getPokemonsByName(name) {
-		const { count: totalPokemonNumber } = await this.fetchPokemonList(1, 0);
-		const { results: pokemons } = await this.fetchPokemonList(totalPokemonNumber, 0);
-
-		const filteredPokemons = pokemons.filter((pokemon) => pokemon.name.toLowerCase().includes(name.toLowerCase()));
-
-		return {
-			pokemons: filteredPokemons,
-			nextPage: undefined,
-			hasNextPage: false,
-		};
 	}
 
 	async getPokemonsList({ pageParam = 0, limit = 20 } = {}) {
@@ -95,48 +69,19 @@ class PokemonRepository {
 		};
 	}
 
-	async getPokemons({ pageParam = 0, limit = 20, searchWord = '', types = [] } = {}) {
-		// Types case
-		if (types.length > 0) {
-			const pokemons = await this.getPokemonsByTypes(types);
-
-			// searchWord and types case
-			if (searchWord) {
-				return {
-					pokemons: pokemons.filter((pokemon) => pokemon.name.toLowerCase().includes(searchWord.toLowerCase())),
-					nextPage: undefined,
-					hasNextPage: false,
-				};
-			} else {
-				return {
-					pokemons,
-					nextPage: undefined,
-					hasNextPage: false,
-				};
-			}
-		}
-
-		// SearchWord case
-		if (searchWord) {
-			return this.getPokemonsByName(searchWord);
-		}
-
-		// Default case
-		return this.getPokemonsList({ pageParam, limit });
-	}
-
-	getPokemonsQueryOptions({ searchWord = '', types = [], limit = 20 }) {
+	getPokemonsListQueryOptions({ limit = 20, enabled = true }) {
 		return infiniteQueryOptions({
-			queryKey: ['pokemons', searchWord, ...types, limit],
-			queryFn: ({ pageParam = 0 }) => this.getPokemons({ pageParam, limit, searchWord, types }),
+			queryKey: ['pokemon', 'list', limit],
+			queryFn: ({ pageParam = 0 }) => this.getPokemonsList({ pageParam, limit }),
 			getNextPageParam: ({ hasNextPage, nextPage }) => (hasNextPage ? nextPage : undefined),
 			initialPageParam: 0,
+			enabled,
 		});
 	}
 
 	getPokemonTypesQueryOptions() {
 		return queryOptions({
-			queryKey: ['pokemon-types'],
+			queryKey: ['pokemon', 'types'],
 			queryFn: () => this.fetchAllPokemonTypes(),
 			staleTime: Infinity,
 		});
@@ -144,9 +89,25 @@ class PokemonRepository {
 
 	getPokemonDetailsQueryOptions(pokemonUrl) {
 		return queryOptions({
-			queryKey: ['pokemon-details', pokemonUrl],
+			queryKey: ['pokemon', 'details', pokemonUrl],
 			queryFn: () => this.fetchPokemonDetails(pokemonUrl),
 			enabled: !!pokemonUrl,
+		});
+	}
+
+	getTotalPokemonNumberQueryOptions(enabled = true) {
+		return queryOptions({
+			queryKey: ['total-pokemon-number'],
+			queryFn: () => this.fetchPokemonList(1, 0),
+			enabled: enabled,
+		});
+	}
+
+	getPokemonsByTypeQueryOptions(type) {
+		return queryOptions({
+			queryKey: ['pokemon', 'type', type],
+			queryFn: () => this.fetchPokemonsByType(type),
+			enabled: !!type,
 		});
 	}
 }
