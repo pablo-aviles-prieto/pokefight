@@ -42,26 +42,12 @@ class PokemonRepository {
 		return response.json();
 	}
 
-	async fetchPokemonByType(type) {
+	async fetchPokemonsByType(type) {
 		const res = await fetch(`${this.endpoint}/type/${type}`);
 		if (!res.ok) throw new Error('Failed to fetch Pokémon by type');
 
 		const data = await res.json();
-
-		return Promise.all(data.pokemon.map(({ pokemon }) => this.fetchPokemonDetails(pokemon.url)));
-	}
-
-	async getPokemonsByTypes(types) {
-		if (types.length === 0) return [];
-
-		const resultsPerType = await Promise.all(types.map((type) => this.fetchPokemonByType(type)));
-
-		const [firstList, ...restLists] = resultsPerType;
-		const intersection = firstList.filter((pokemonCandidate) =>
-			restLists.every((list) => list.some((pokemon) => pokemon.id === pokemonCandidate.id)),
-		);
-
-		return intersection;
+		return data.pokemon.map(({ pokemon }) => pokemon);
 	}
 
 	async fetchAllPokemonTypes() {
@@ -72,86 +58,56 @@ class PokemonRepository {
 		return data.results.map((type) => type.name);
 	}
 
-	async getPokemonByName(name) {
-		try {
-			const pokemon = await this.fetchPokemonDetails(`${this.endpoint}/pokemon/${name}`);
-
-			return {
-				pokemons: [pokemon],
-				nextPage: undefined,
-				hasNextPage: false,
-			};
-		} catch {
-			console.error('No pokemon found for:', name);
-			return {
-				pokemons: [],
-				nextPage: undefined,
-				hasNextPage: false,
-			};
-		}
-	}
-
 	async getPokemonsList({ pageParam = 0, limit = 20 } = {}) {
 		const offset = pageParam * limit;
 		const list = await this.fetchPokemonList(limit, offset);
-		const pokemonDetails = await Promise.all(list.results.map((pokemon) => this.fetchPokemonDetails(pokemon.url)));
 
 		return {
-			pokemons: pokemonDetails,
+			pokemons: list.results,
 			nextPage: list.next ? pageParam + 1 : undefined,
 			hasNextPage: !!list.next,
 		};
 	}
 
-	async getPokemons({ pageParam = 0, limit = 20, searchWord = '', types = [] } = {}) {
-		// Types case
-		if (types.length > 0) {
-			const pokemons = await this.getPokemonsByTypes(types);
-
-			// searchWord and types case
-			if (searchWord) {
-				return {
-					pokemons: pokemons.filter((pokemon) => pokemon.name.toLowerCase().includes(searchWord.toLowerCase())),
-					nextPage: undefined,
-					hasNextPage: false,
-				};
-			} else {
-				return {
-					pokemons: pokemons,
-					nextPage: undefined,
-					hasNextPage: false,
-				};
-			}
-		}
-
-		// SearchWord case
-		if (searchWord) {
-			return this.getPokemonByName(searchWord);
-		}
-
-		// Default case
-		return this.getPokemonsList({ pageParam, limit });
-	}
-
-	getPokemonsQueryOptions({ searchWord = '', types = [], limit = 20 }) {
+	getPokemonsListQueryOptions({ limit = 20, enabled = true }) {
 		return infiniteQueryOptions({
-			queryKey: ['pokemons', searchWord, ...types, limit],
-			queryFn: ({ pageParam = 0 }) => this.getPokemons({ pageParam, limit, searchWord, types }),
+			queryKey: ['pokemon', 'list', limit],
+			queryFn: ({ pageParam = 0 }) => this.getPokemonsList({ pageParam, limit }),
 			getNextPageParam: ({ hasNextPage, nextPage }) => (hasNextPage ? nextPage : undefined),
 			initialPageParam: 0,
-			retry: () => {
-				// If this is the "search by name" case, don't retry
-				if (searchWord && types.length === 0) return false;
-				return true;
-			},
+			enabled,
 		});
 	}
 
 	getPokemonTypesQueryOptions() {
 		return queryOptions({
-			queryKey: ['pokemonTypes'],
+			queryKey: ['pokemon', 'types'],
 			queryFn: () => this.fetchAllPokemonTypes(),
 			staleTime: Infinity,
+		});
+	}
+
+	getPokemonDetailsQueryOptions(pokemonUrl) {
+		return queryOptions({
+			queryKey: ['pokemon', 'details', pokemonUrl],
+			queryFn: () => this.fetchPokemonDetails(pokemonUrl),
+			enabled: !!pokemonUrl,
+		});
+	}
+
+	getTotalPokemonNumberQueryOptions(enabled = true) {
+		return queryOptions({
+			queryKey: ['total-pokemon-number'],
+			queryFn: () => this.fetchPokemonList(1, 0),
+			enabled: enabled,
+		});
+	}
+
+	getPokemonsByTypeQueryOptions(type) {
+		return queryOptions({
+			queryKey: ['pokemon', 'type', type],
+			queryFn: () => this.fetchPokemonsByType(type),
+			enabled: !!type,
 		});
 	}
 }
